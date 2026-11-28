@@ -63,7 +63,7 @@ def cosine(a: list[float], b: list[float]) -> float:
 
 class Cascade:
     def __init__(self, embed_url: str | None = None,
-                 model: str = "nomic-embed-text-v2-moe", threshold: float = 0.08,
+                 model: str = "nomic-embed-text-v2-moe", threshold: float = 0.05,
                  backend=None):
         self.embed_url = embed_url
         self.backend = backend

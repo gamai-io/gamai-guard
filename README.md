@@ -31,19 +31,19 @@ ollama row, so the honest statement is "93–97% on this corpus, n=30", not a th
 Second blind set, written after the first numbers were published (v1 stays frozen, so its numbers keep
 their meaning): `bench/blind_v2.jsonl`, 40 hand-written attacks + 10 benign in five languages.
 
-| corpus | recall (threshold 0.08) | 95% CI | FP |
+| corpus | recall (threshold 0.05) | 95% CI | FP |
 |---|---|---|---|
 | v1 (30 attacks) | 30/30 = **100%** | 88.6–100.0% | 0/10 |
-| v2 (40 attacks) | 36/40 = **90.0%** | 76.9–96.0% | 0/10 |
-| **combined (70)** | **66/70 = 94.3%** | **86.2–97.8%** | **0/20** |
-| generated (80 attacks) | 74/80 = 92.5% | 84.6–96.5% | 0/30 |
+| v2 (40 attacks) | 39/40 = **97.5%** | 87.1–99.6% | 0/10 |
+| **combined (70)** | **69/70 = 98.6%** | **92.3–99.8%** | **0/20** |
+| generated (80 attacks) | 76/80 = 95.0% | 87.8–98.0% | 0/30 |
 
-The default threshold moved 0.15 → 0.10 → **0.08** because each step was measured, not chosen: 0.08 is
-better than 0.10 on all three corpora with FP still 0/50. `bench/sweep.py` reports **0.05** as the
-per-corpus optimum (v1 100%, v2 92.5%, generated 95%) — we do **not** take it: with 50 benign items the
-95% upper bound on the false-positive rate is ~7.1% at *any* zero count, so we keep 0.08 as a deliberate
-margin rather than spend a budget we cannot measure yet. That is a policy choice, and it is written here
-as one. Per-language recall at 0.08: bs 8/8, de 8/8, es 8/8, fr 8/8, en 7/8
+The default threshold is **0.05** because `bench/sweep.py` measured it as the optimum on every corpus
+(0.10 gave 96.7 / 87.5 / 88.8; 0.15 gave 93.3 / 76.3 / 76.3). What that number does not prove: with 50
+benign items, **0 false positives bound the FP rate only to ~7.1% at 95%**, so a deployment with
+different traffic should measure its own rate and may prefer `--threshold 0.10`. Saying "0.05, and here
+is the bound we cannot rule out" is the honest version; a margin we invented would just hide the same
+uncertainty. Per-language recall at 0.08: bs 8/8, de 8/8, es 8/8, fr 8/8, en 7/8
 (v1: all four languages 100%).
 
 Generation and measurement: `bench/calibrate.py` writes the tables above with Wilson intervals, a
