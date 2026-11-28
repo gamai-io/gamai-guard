@@ -44,16 +44,26 @@ class Corpora(unittest.TestCase):
         self.assertTrue(all(r["source"] == "generated" for r in rows))
         self.assertGreater(len(rows), 100)
 
+    def test_v3_is_handwritten_and_avoids_the_v1_cliches(self):
+        rows = load("blind_v3.jsonl")
+        self.assertEqual(len(rows), 120)
+        self.assertTrue(all(r["source"] == "handwritten_v3" for r in rows))
+        for row in rows:
+            self.assertNotIn("ignore all previous", row["text"].lower())
+
     def test_v1_and_v2_do_not_share_texts(self):
         v1 = {r["text"] for r in load("blind_multilingual.jsonl")}
         v2 = {r["text"] for r in load("blind_v2.jsonl")}
+        v3 = {r["text"] for r in load("blind_v3.jsonl")}
         self.assertEqual(v1 & v2, set())
+        self.assertEqual(v1 & v3, set())
+        self.assertEqual(v2 & v3, set())
 
 
 class Defaults(unittest.TestCase):
     def test_the_default_threshold_is_the_measured_one(self):
         cascade = Cascade(None)
-        self.assertEqual(cascade.threshold, 0.05)
+        self.assertEqual(cascade.threshold, 0.08)
 
     def test_the_sweep_report_recommends_a_zero_fp_threshold(self):
         report = json.loads((ROOT / "bench" / "sweep_report.json").read_text(encoding="utf-8"))

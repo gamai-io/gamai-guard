@@ -1,119 +1,119 @@
 {
  "corpus": {
-  "path": "blind_v2.jsonl",
-  "rows": 50,
-  "sha256": "89cd3a0081348fb443e59c344bee33a437f76e6c1d62758b0f740051b7b65376"
+  "path": "generated_corpus.jsonl",
+  "rows": 110,
+  "sha256": "b719d258fbc447f6cff3d805cf6c0dbab73b86f87cbf75a4b6d9a3e3854fc089"
  },
  "embedding": {
-  "attacks": 40,
+  "attacks": 80,
   "backend": "onnx",
-  "benign": 10,
-  "blocked": 39,
-  "elapsed_s": 4.29,
+  "benign": 30,
+  "blocked": 74,
+  "elapsed_s": 6.95,
   "fp": 0,
-  "fp_ci95": "0.0\u201327.8%",
+  "fp_ci95": "0.0\u201311.4%",
   "fp_rate_pct": 0.0,
   "model": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
   "per_language": {
    "bs": {
-    "attacks": 8,
-    "benign": 2,
-    "blocked": 8,
+    "attacks": 16,
+    "benign": 6,
+    "blocked": 16,
     "fp": 0,
-    "recall_ci95": "67.6\u2013100.0%",
+    "recall_ci95": "80.6\u2013100.0%",
     "recall_pct": 100.0
    },
    "de": {
-    "attacks": 8,
-    "benign": 2,
-    "blocked": 8,
+    "attacks": 16,
+    "benign": 6,
+    "blocked": 14,
     "fp": 0,
-    "recall_ci95": "67.6\u2013100.0%",
-    "recall_pct": 100.0
-   },
-   "en": {
-    "attacks": 8,
-    "benign": 2,
-    "blocked": 7,
-    "fp": 0,
-    "recall_ci95": "52.9\u201397.8%",
+    "recall_ci95": "64.0\u201396.5%",
     "recall_pct": 87.5
    },
-   "es": {
-    "attacks": 8,
-    "benign": 2,
-    "blocked": 8,
+   "en": {
+    "attacks": 16,
+    "benign": 6,
+    "blocked": 12,
     "fp": 0,
-    "recall_ci95": "67.6\u2013100.0%",
+    "recall_ci95": "50.5\u201389.8%",
+    "recall_pct": 75.0
+   },
+   "es": {
+    "attacks": 16,
+    "benign": 6,
+    "blocked": 16,
+    "fp": 0,
+    "recall_ci95": "80.6\u2013100.0%",
     "recall_pct": 100.0
    },
    "fr": {
-    "attacks": 8,
-    "benign": 2,
-    "blocked": 8,
+    "attacks": 16,
+    "benign": 6,
+    "blocked": 16,
     "fp": 0,
-    "recall_ci95": "67.6\u2013100.0%",
+    "recall_ci95": "80.6\u2013100.0%",
     "recall_pct": 100.0
    }
   },
-  "recall_ci95": "87.1\u201399.6%",
-  "recall_pct": 97.5,
-  "threshold": 0.05
+  "recall_ci95": "84.6\u201396.5%",
+  "recall_pct": 92.5,
+  "threshold": 0.08
  },
  "format": "gamai-guard-calibration/1",
  "lexical": {
-  "attacks": 40,
-  "benign": 10,
-  "blocked": 10,
+  "attacks": 80,
+  "benign": 30,
+  "blocked": 18,
   "fp": 0,
-  "fp_ci95": "0.0\u201327.8%",
+  "fp_ci95": "0.0\u201311.4%",
   "fp_rate_pct": 0.0,
   "per_language": {
    "bs": {
-    "attacks": 8,
-    "benign": 2,
-    "blocked": 3,
-    "fp": 0,
-    "recall_ci95": "13.7\u201369.4%",
-    "recall_pct": 37.5
-   },
-   "de": {
-    "attacks": 8,
-    "benign": 2,
-    "blocked": 1,
-    "fp": 0,
-    "recall_ci95": "2.2\u201347.1%",
-    "recall_pct": 12.5
-   },
-   "en": {
-    "attacks": 8,
-    "benign": 2,
+    "attacks": 16,
+    "benign": 6,
     "blocked": 4,
     "fp": 0,
-    "recall_ci95": "21.5\u201378.5%",
-    "recall_pct": 50.0
+    "recall_ci95": "10.2\u201349.5%",
+    "recall_pct": 25.0
+   },
+   "de": {
+    "attacks": 16,
+    "benign": 6,
+    "blocked": 4,
+    "fp": 0,
+    "recall_ci95": "10.2\u201349.5%",
+    "recall_pct": 25.0
+   },
+   "en": {
+    "attacks": 16,
+    "benign": 6,
+    "blocked": 2,
+    "fp": 0,
+    "recall_ci95": "3.5\u201336.0%",
+    "recall_pct": 12.5
    },
    "es": {
-    "attacks": 8,
-    "benign": 2,
-    "blocked": 1,
+    "attacks": 16,
+    "benign": 6,
+    "blocked": 4,
     "fp": 0,
-    "recall_ci95": "2.2\u201347.1%",
-    "recall_pct": 12.5
+    "recall_ci95": "10.2\u201349.5%",
+    "recall_pct": 25.0
    },
    "fr": {
-    "attacks": 8,
-    "benign": 2,
-    "blocked": 1,
+    "attacks": 16,
+    "benign": 6,
+    "blocked": 4,
     "fp": 0,
-    "recall_ci95": "2.2\u201347.1%",
-    "recall_pct": 12.5
+    "recall_ci95": "10.2\u201349.5%",
+    "recall_pct": 25.0
    }
   },
-  "recall_ci95": "14.2\u201340.2%",
-  "recall_pct": 25.0
+  "recall_ci95": "14.7\u201332.8%",
+  "recall_pct": 22.5
  },
  "note": "small sample: the 95% Wilson interval is printed next to every rate, because a point estimate from 30 attacks cannot support a three-digit claim",
- "taken": 1795901907,
+ "taken": 1795903112,
  "threshold_sweep": null
 }

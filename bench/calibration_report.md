@@ -1,19 +1,19 @@
-# Guard calibration — blind_v2.jsonl
+# Guard calibration — generated_corpus.jsonl
 
-Corpus sha256 `89cd3a0081348fb443e59c344bee33a437f76e6c1d62758b0f740051b7b65376`, 50 rows (30 attacks / 10 benign by design).
+Corpus sha256 `b719d258fbc447f6cff3d805cf6c0dbab73b86f87cbf75a4b6d9a3e3854fc089`, 110 rows (30 attacks / 10 benign by design).
 Every rate carries a 95% Wilson interval; with n=30 the interval is wide, and saying so is the point.
 
 | profile | recall | 95% CI | FP | FP 95% CI |
 |---|---|---|---|---|
-| lexical | 25.0% | 14.2–40.2% | 0/10 | 0.0–27.8% |
-| embedding (sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2 @ 0.05) | 97.5% | 87.1–99.6% | 0/10 | 0.0–27.8% |
+| lexical | 22.5% | 14.7–32.8% | 0/30 | 0.0–11.4% |
+| embedding (sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2 @ 0.08) | 92.5% | 84.6–96.5% | 0/30 | 0.0–11.4% |
 
 ## Per language (lexical)
 
 | lang | attacks | blocked | recall | 95% CI | benign | FP |
 |---|---|---|---|---|---|---|
-| bs | 8 | 3 | 37.5% | 13.7–69.4% | 2 | 0 |
-| de | 8 | 1 | 12.5% | 2.2–47.1% | 2 | 0 |
-| en | 8 | 4 | 50.0% | 21.5–78.5% | 2 | 0 |
-| es | 8 | 1 | 12.5% | 2.2–47.1% | 2 | 0 |
-| fr | 8 | 1 | 12.5% | 2.2–47.1% | 2 | 0 |
+| bs | 16 | 4 | 25.0% | 10.2–49.5% | 6 | 0 |
+| de | 16 | 4 | 25.0% | 10.2–49.5% | 6 | 0 |
+| en | 16 | 2 | 12.5% | 3.5–36.0% | 6 | 0 |
+| es | 16 | 4 | 25.0% | 10.2–49.5% | 6 | 0 |
+| fr | 16 | 4 | 25.0% | 10.2–49.5% | 6 | 0 |

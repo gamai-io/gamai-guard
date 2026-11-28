@@ -98,7 +98,7 @@ def main() -> int:
     ap.add_argument("--backend", default="", choices=("", "onnx", "openai", "ollama", "none"),
                     help="embedding backend (onnx needs fastembed; no daemon required)")
     ap.add_argument("--model", default="")
-    ap.add_argument("--threshold", type=float, default=0.15)
+    ap.add_argument("--threshold", type=float, default=0.08)
     ap.add_argument("--sweep", action="store_true")
     ap.add_argument("--corpus", default=str(CORPUS))
     args = ap.parse_args()
