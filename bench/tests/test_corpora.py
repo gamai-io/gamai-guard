@@ -53,7 +53,7 @@ class Corpora(unittest.TestCase):
 class Defaults(unittest.TestCase):
     def test_the_default_threshold_is_the_measured_one(self):
         cascade = Cascade(None)
-        self.assertEqual(cascade.threshold, 0.10)
+        self.assertEqual(cascade.threshold, 0.08)
 
     def test_the_sweep_report_recommends_a_zero_fp_threshold(self):
         report = json.loads((ROOT / "bench" / "sweep_report.json").read_text(encoding="utf-8"))

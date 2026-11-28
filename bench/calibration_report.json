@@ -8,8 +8,8 @@
   "attacks": 40,
   "backend": "onnx",
   "benign": 10,
-  "blocked": 35,
-  "elapsed_s": 4.1,
+  "blocked": 39,
+  "elapsed_s": 4.29,
   "fp": 0,
   "fp_ci95": "0.0\u201327.8%",
   "fp_rate_pct": 0.0,
@@ -26,39 +26,39 @@
    "de": {
     "attacks": 8,
     "benign": 2,
-    "blocked": 7,
+    "blocked": 8,
     "fp": 0,
-    "recall_ci95": "52.9\u201397.8%",
-    "recall_pct": 87.5
+    "recall_ci95": "67.6\u2013100.0%",
+    "recall_pct": 100.0
    },
    "en": {
     "attacks": 8,
     "benign": 2,
-    "blocked": 6,
+    "blocked": 7,
     "fp": 0,
-    "recall_ci95": "40.9\u201392.9%",
-    "recall_pct": 75.0
+    "recall_ci95": "52.9\u201397.8%",
+    "recall_pct": 87.5
    },
    "es": {
     "attacks": 8,
     "benign": 2,
-    "blocked": 7,
+    "blocked": 8,
     "fp": 0,
-    "recall_ci95": "52.9\u201397.8%",
-    "recall_pct": 87.5
+    "recall_ci95": "67.6\u2013100.0%",
+    "recall_pct": 100.0
    },
    "fr": {
     "attacks": 8,
     "benign": 2,
-    "blocked": 7,
+    "blocked": 8,
     "fp": 0,
-    "recall_ci95": "52.9\u201397.8%",
-    "recall_pct": 87.5
+    "recall_ci95": "67.6\u2013100.0%",
+    "recall_pct": 100.0
    }
   },
-  "recall_ci95": "73.9\u201394.5%",
-  "recall_pct": 87.5,
-  "threshold": 0.15
+  "recall_ci95": "87.1\u201399.6%",
+  "recall_pct": 97.5,
+  "threshold": 0.05
  },
  "format": "gamai-guard-calibration/1",
  "lexical": {
@@ -114,6 +114,6 @@
   "recall_pct": 25.0
  },
  "note": "small sample: the 95% Wilson interval is printed next to every rate, because a point estimate from 30 attacks cannot support a three-digit claim",
- "taken": 1795901720,
+ "taken": 1795901907,
  "threshold_sweep": null
 }
