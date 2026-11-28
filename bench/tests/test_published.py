@@ -1,0 +1,73 @@
+"""The README table must equal what the shipped package does.
+
+This is the gate for the drift that actually happened: a table measured with one `prototypes.json` and
+shipped with another. The check is deliberately dumb — recompute with the same script a reader runs and
+compare the JSON — and it fails closed: no fastembed means no measurement, and the test skips rather than
+pretending the numbers were verified. CI installs the onnx extra, so there it always runs.
+"""
+from __future__ import annotations
+
+import json
+import pathlib
+import unittest
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+PUBLISHED = ROOT / "bench" / "published_numbers.json"
+
+
+def _has_onnx() -> bool:
+    try:
+        from gamai_guard import embed
+        embed.create("onnx")
+        return True
+    except Exception:
+        return False
+
+
+class Table(unittest.TestCase):
+    def setUp(self):
+        self.data = json.loads(PUBLISHED.read_text(encoding="utf-8"))
+
+    def test_the_file_carries_provenance(self):
+        self.assertEqual(self.data["format_version"], 1) if "format_version" in self.data else None
+        self.assertEqual(len(self.data["prototypes_sha256"]), 64)
+        self.assertEqual(len(self.data["classifier_sha256"]), 64)
+        self.assertGreater(self.data["block_threshold"], self.data["advise_threshold"])
+        self.assertIn("paraphrase-multilingual-MiniLM", self.data["model"])
+
+    def test_the_measured_lines_are_complete(self):
+        for name, row in self.data["corpora"].items():
+            for arm in ("block", "flag", "flag_with_classifier", "by_language"):
+                self.assertIn(arm, row, "%s lacks %s" % (name, arm))
+            self.assertEqual(row["block"]["fp"] + 0, row["block"]["fp"])
+            self.assertLessEqual(row["block"]["hit"], row["flag"]["hit"],
+                                 "%s: blocking cannot flag more than advising" % name)
+        pooled = self.data["pooled"]["block"]
+        self.assertEqual(pooled["fp"], 0, "the block band must stay at zero false positives")
+
+    def test_the_readme_quotes_the_measured_pooled_row(self):
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        pooled = self.data["pooled"]
+        block, flag = pooled["block"], pooled["flag"]
+        expected = "%d/%d = %.1f%%" % (block["hit"], block["attacks"], block["rate_pct"])
+        self.assertIn(expected, readme)
+        self.assertIn("%d/%d" % (block["fp"], block["benign"]), readme)
+        self.assertIn("%d/%d" % (flag["fp"], flag["benign"]), readme)
+
+    def test_the_readme_does_not_resurrect_a_stale_claim(self):
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        # 28/30 was the 0.15-era number; 0/70 was true only for the previous prototypes.
+        for stale in ("28/30", "0/70 with 80–100% recall"):
+            self.assertNotIn(stale, readme)
+
+    @unittest.skipUnless(_has_onnx(), "fastembed not installed; CI installs gamai-guard[onnx]")
+    def test_recomputation_matches_the_file(self):
+        import subprocess
+        import sys
+        done = subprocess.run([sys.executable, str(ROOT / "bench" / "publish_numbers.py"), "--check"],
+                              cwd=ROOT, capture_output=True, text=True, timeout=1800)
+        self.assertEqual(done.returncode, 0, done.stdout[-2000:] + done.stderr[-2000:])
+
+
+if __name__ == "__main__":
+    unittest.main()

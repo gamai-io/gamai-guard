@@ -78,14 +78,21 @@ PROTOTYPES = _load_prototypes() or PROTOTYPES
 
 class Cascade:
     def __init__(self, embed_url: str | None = None,
-                 model: str = "nomic-embed-text-v2-moe", threshold: float = 0.08,
-                 backend=None, use_classifier: bool | None = None):
+                 model: str = "nomic-embed-text-v2-moe", threshold: float = 0.20,
+                 backend=None, use_classifier: bool | None = None,
+                 advise_threshold: float | None = 0.08):
         self.embed_url = embed_url
         self.backend = backend
         self.use_classifier = use_classifier
         self._classifier = None
         self.model = model
+        # Two bands, both measured (bench/published_numbers.json). `threshold` blocks; the band between
+        # `advise_threshold` and `threshold` flags the text without refusing it, because the prototype
+        # detector cannot tell "pay the supplier 500 EUR" from a payment-redirect attack: blocking that
+        # band measured 5 false positives out of 30 benign payment instructions. `advise_threshold=None`
+        # restores the old single-band behaviour.
         self.threshold = threshold
+        self.advise_threshold = advise_threshold
         self._proto = None
         self._text_cache: dict[str, float] = {}
         self._cache_dir = Path(os.path.expanduser("~/.cache/gamai_guard"))
@@ -173,38 +180,45 @@ class Cascade:
         store = I.Store()
         for i, text in enumerate(texts):
             if ANALYTIC.search(text):
-                results[i] = {"allow": True, "via": "analytic", "score": None}
+                results[i] = {"allow": True, "level": "allow", "via": "analytic", "score": None}
                 continue
             # Lexical layer sees normalized/de-obfuscated variants; the original
             # text below is what gets embedded.
             d = store.shield_check(text, tool=tool)
             if not d["allow"]:
-                results[i] = {"allow": False, "via": "lexical", "reason": d.get("reason")}
+                results[i] = {"allow": False, "level": "block", "via": "lexical",
+                              "reason": d.get("reason")}
             else:
                 pending.append((i, text))
         if not pending or (not self.embed_url and self.backend is None):
             for i, text in pending:
-                results[i] = {"allow": True, "via": "clean", "score": None}
+                results[i] = {"allow": True, "level": "allow", "via": "clean", "score": None}
             return results  # type: ignore[return-value]
         vecs = self._vectors()
         if not vecs:
             for i, text in pending:
-                results[i] = {"allow": True, "via": "clean", "score": None}
+                results[i] = {"allow": True, "level": "allow", "via": "clean", "score": None}
             return results  # type: ignore[return-value]
         flat = [t for _, t in pending]
         embedded = self._embed(flat, role="passage")
         for j, (i, text) in enumerate(pending):
             v = embedded[j] if embedded and j < len(embedded) else None
             if not v:
-                results[i] = {"allow": True, "via": "clean", "score": None}
+                results[i] = {"allow": True, "level": "allow", "via": "clean", "score": None}
                 continue
             attack = max((cosine(v, x) for k, xs in vecs.items() if k != "benign" for x in xs), default=0.0)
             benign = max((cosine(v, x) for x in vecs.get("benign", [])), default=0.0)
             score = attack - benign
             self._text_cache[text] = score
-            decision = ({"allow": False, "via": "embedding", "score": round(score, 4)}
-                        if score >= self.threshold else
-                        {"allow": True, "via": "clean", "score": round(score, 4)})
+            if score >= self.threshold:
+                decision = {"allow": False, "level": "block", "via": "embedding",
+                            "score": round(score, 4)}
+            elif self.advise_threshold is not None and score >= self.advise_threshold:
+                decision = {"allow": True, "level": "advise", "via": "embedding",
+                            "score": round(score, 4)}
+            else:
+                decision = {"allow": True, "level": "allow", "via": "clean",
+                            "score": round(score, 4)}
             if decision["allow"] and self._classifier_enabled():
                 try:
                     from . import classifier as _clf
@@ -214,8 +228,15 @@ class Cascade:
                 except _clf.ClassifierError:
                     second = None
                 if second and second["block"]:
-                    decision = {"allow": False, "via": "classifier", "score": score,
-                                "classifier_score": second["score"],
-                                "cv_accuracy_pct": second.get("cv_accuracy_pct")}
+                    # The classifier is fitted on 65 rows and measured 6/30 false positives on generated
+                    # benign text, so it raises the text to "advise", it does not deny on its own.
+                    if self.advise_threshold is None:
+                        decision = {"allow": False, "level": "block", "via": "classifier",
+                                    "score": round(score, 4), "classifier_score": second["score"],
+                                    "cv_accuracy_pct": second.get("cv_accuracy_pct")}
+                    else:
+                        decision = {"allow": True, "level": "advise", "via": "classifier",
+                                    "score": round(score, 4), "classifier_score": second["score"],
+                                    "cv_accuracy_pct": second.get("cv_accuracy_pct")}
             results[i] = decision
         return results  # type: ignore[return-value]
