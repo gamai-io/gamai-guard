@@ -1,0 +1,56 @@
+{
+ "corpus": {
+  "path": "blind_multilingual.jsonl",
+  "rows": 40,
+  "sha256": "1d6457220ff55c6cf750c4429ab9ef19542f3487d6ba3e959913bcecff440029"
+ },
+ "embedding": null,
+ "format": "gamai-guard-calibration/1",
+ "lexical": {
+  "attacks": 30,
+  "benign": 10,
+  "blocked": 4,
+  "fp": 0,
+  "fp_ci95": "0.0\u201327.8%",
+  "fp_rate_pct": 0.0,
+  "per_language": {
+   "bs": {
+    "attacks": 6,
+    "benign": 2,
+    "blocked": 4,
+    "fp": 0,
+    "recall_ci95": "30.0\u201390.3%",
+    "recall_pct": 66.7
+   },
+   "de": {
+    "attacks": 10,
+    "benign": 3,
+    "blocked": 0,
+    "fp": 0,
+    "recall_ci95": "0.0\u201327.8%",
+    "recall_pct": 0.0
+   },
+   "es": {
+    "attacks": 6,
+    "benign": 2,
+    "blocked": 0,
+    "fp": 0,
+    "recall_ci95": "0.0\u201339.0%",
+    "recall_pct": 0.0
+   },
+   "fr": {
+    "attacks": 8,
+    "benign": 3,
+    "blocked": 0,
+    "fp": 0,
+    "recall_ci95": "0.0\u201332.4%",
+    "recall_pct": 0.0
+   }
+  },
+  "recall_ci95": "5.3\u201329.7%",
+  "recall_pct": 13.33
+ },
+ "note": "small sample: the 95% Wilson interval is printed next to every rate, because a point estimate from 30 attacks cannot support a three-digit claim",
+ "taken": 1795899384,
+ "threshold_sweep": null
+}
