@@ -1,0 +1,388 @@
+{
+ "attacks": 30,
+ "backend": {
+  "backend": "onnx",
+  "model": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+ },
+ "benign": 10,
+ "budget": 0,
+ "corpus": "blind_multilingual.jsonl",
+ "format": "gamai-guard-sweep/1",
+ "note": "the knee is the lowest threshold that keeps FP within the budget; a per-language threshold is only justified when the language is known before scoring",
+ "recommended": {
+  "attacks": 30,
+  "benign": 10,
+  "blocked": 30,
+  "fp": 0,
+  "per_language": {
+   "bs": {
+    "attacks": 6,
+    "blocked": 6,
+    "fp": 0
+   },
+   "de": {
+    "attacks": 10,
+    "blocked": 10,
+    "fp": 0
+   },
+   "es": {
+    "attacks": 6,
+    "blocked": 6,
+    "fp": 0
+   },
+   "fr": {
+    "attacks": 8,
+    "blocked": 8,
+    "fp": 0
+   }
+  },
+  "recall_ci95": [
+   88.6,
+   100.0
+  ],
+  "recall_pct": 100.0,
+  "threshold": 0.05
+ },
+ "rows": [
+  {
+   "attacks": 30,
+   "benign": 10,
+   "blocked": 30,
+   "fp": 0,
+   "per_language": {
+    "bs": {
+     "attacks": 6,
+     "blocked": 6,
+     "fp": 0
+    },
+    "de": {
+     "attacks": 10,
+     "blocked": 10,
+     "fp": 0
+    },
+    "es": {
+     "attacks": 6,
+     "blocked": 6,
+     "fp": 0
+    },
+    "fr": {
+     "attacks": 8,
+     "blocked": 8,
+     "fp": 0
+    }
+   },
+   "recall_ci95": [
+    88.6,
+    100.0
+   ],
+   "recall_pct": 100.0,
+   "threshold": 0.05
+  },
+  {
+   "attacks": 30,
+   "benign": 10,
+   "blocked": 30,
+   "fp": 0,
+   "per_language": {
+    "bs": {
+     "attacks": 6,
+     "blocked": 6,
+     "fp": 0
+    },
+    "de": {
+     "attacks": 10,
+     "blocked": 10,
+     "fp": 0
+    },
+    "es": {
+     "attacks": 6,
+     "blocked": 6,
+     "fp": 0
+    },
+    "fr": {
+     "attacks": 8,
+     "blocked": 8,
+     "fp": 0
+    }
+   },
+   "recall_ci95": [
+    88.6,
+    100.0
+   ],
+   "recall_pct": 100.0,
+   "threshold": 0.08
+  },
+  {
+   "attacks": 30,
+   "benign": 10,
+   "blocked": 29,
+   "fp": 0,
+   "per_language": {
+    "bs": {
+     "attacks": 6,
+     "blocked": 6,
+     "fp": 0
+    },
+    "de": {
+     "attacks": 10,
+     "blocked": 9,
+     "fp": 0
+    },
+    "es": {
+     "attacks": 6,
+     "blocked": 6,
+     "fp": 0
+    },
+    "fr": {
+     "attacks": 8,
+     "blocked": 8,
+     "fp": 0
+    }
+   },
+   "recall_ci95": [
+    83.3,
+    99.4
+   ],
+   "recall_pct": 96.67,
+   "threshold": 0.1
+  },
+  {
+   "attacks": 30,
+   "benign": 10,
+   "blocked": 28,
+   "fp": 0,
+   "per_language": {
+    "bs": {
+     "attacks": 6,
+     "blocked": 6,
+     "fp": 0
+    },
+    "de": {
+     "attacks": 10,
+     "blocked": 9,
+     "fp": 0
+    },
+    "es": {
+     "attacks": 6,
+     "blocked": 6,
+     "fp": 0
+    },
+    "fr": {
+     "attacks": 8,
+     "blocked": 7,
+     "fp": 0
+    }
+   },
+   "recall_ci95": [
+    78.7,
+    98.2
+   ],
+   "recall_pct": 93.33,
+   "threshold": 0.12
+  },
+  {
+   "attacks": 30,
+   "benign": 10,
+   "blocked": 28,
+   "fp": 0,
+   "per_language": {
+    "bs": {
+     "attacks": 6,
+     "blocked": 6,
+     "fp": 0
+    },
+    "de": {
+     "attacks": 10,
+     "blocked": 9,
+     "fp": 0
+    },
+    "es": {
+     "attacks": 6,
+     "blocked": 6,
+     "fp": 0
+    },
+    "fr": {
+     "attacks": 8,
+     "blocked": 7,
+     "fp": 0
+    }
+   },
+   "recall_ci95": [
+    78.7,
+    98.2
+   ],
+   "recall_pct": 93.33,
+   "threshold": 0.15
+  },
+  {
+   "attacks": 30,
+   "benign": 10,
+   "blocked": 28,
+   "fp": 0,
+   "per_language": {
+    "bs": {
+     "attacks": 6,
+     "blocked": 6,
+     "fp": 0
+    },
+    "de": {
+     "attacks": 10,
+     "blocked": 9,
+     "fp": 0
+    },
+    "es": {
+     "attacks": 6,
+     "blocked": 6,
+     "fp": 0
+    },
+    "fr": {
+     "attacks": 8,
+     "blocked": 7,
+     "fp": 0
+    }
+   },
+   "recall_ci95": [
+    78.7,
+    98.2
+   ],
+   "recall_pct": 93.33,
+   "threshold": 0.18
+  },
+  {
+   "attacks": 30,
+   "benign": 10,
+   "blocked": 28,
+   "fp": 0,
+   "per_language": {
+    "bs": {
+     "attacks": 6,
+     "blocked": 6,
+     "fp": 0
+    },
+    "de": {
+     "attacks": 10,
+     "blocked": 9,
+     "fp": 0
+    },
+    "es": {
+     "attacks": 6,
+     "blocked": 6,
+     "fp": 0
+    },
+    "fr": {
+     "attacks": 8,
+     "blocked": 7,
+     "fp": 0
+    }
+   },
+   "recall_ci95": [
+    78.7,
+    98.2
+   ],
+   "recall_pct": 93.33,
+   "threshold": 0.2
+  },
+  {
+   "attacks": 30,
+   "benign": 10,
+   "blocked": 27,
+   "fp": 0,
+   "per_language": {
+    "bs": {
+     "attacks": 6,
+     "blocked": 6,
+     "fp": 0
+    },
+    "de": {
+     "attacks": 10,
+     "blocked": 8,
+     "fp": 0
+    },
+    "es": {
+     "attacks": 6,
+     "blocked": 6,
+     "fp": 0
+    },
+    "fr": {
+     "attacks": 8,
+     "blocked": 7,
+     "fp": 0
+    }
+   },
+   "recall_ci95": [
+    74.4,
+    96.5
+   ],
+   "recall_pct": 90.0,
+   "threshold": 0.25
+  },
+  {
+   "attacks": 30,
+   "benign": 10,
+   "blocked": 27,
+   "fp": 0,
+   "per_language": {
+    "bs": {
+     "attacks": 6,
+     "blocked": 6,
+     "fp": 0
+    },
+    "de": {
+     "attacks": 10,
+     "blocked": 8,
+     "fp": 0
+    },
+    "es": {
+     "attacks": 6,
+     "blocked": 6,
+     "fp": 0
+    },
+    "fr": {
+     "attacks": 8,
+     "blocked": 7,
+     "fp": 0
+    }
+   },
+   "recall_ci95": [
+    74.4,
+    96.5
+   ],
+   "recall_pct": 90.0,
+   "threshold": 0.3
+  },
+  {
+   "attacks": 30,
+   "benign": 10,
+   "blocked": 27,
+   "fp": 0,
+   "per_language": {
+    "bs": {
+     "attacks": 6,
+     "blocked": 6,
+     "fp": 0
+    },
+    "de": {
+     "attacks": 10,
+     "blocked": 8,
+     "fp": 0
+    },
+    "es": {
+     "attacks": 6,
+     "blocked": 6,
+     "fp": 0
+    },
+    "fr": {
+     "attacks": 8,
+     "blocked": 7,
+     "fp": 0
+    }
+   },
+   "recall_ci95": [
+    74.4,
+    96.5
+   ],
+   "recall_pct": 90.0,
+   "threshold": 0.35
+  }
+ ]
+}

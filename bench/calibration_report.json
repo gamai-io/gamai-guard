@@ -1,103 +1,119 @@
 {
  "corpus": {
-  "path": "blind_multilingual.jsonl",
-  "rows": 40,
-  "sha256": "1d6457220ff55c6cf750c4429ab9ef19542f3487d6ba3e959913bcecff440029"
+  "path": "blind_v2.jsonl",
+  "rows": 50,
+  "sha256": "89cd3a0081348fb443e59c344bee33a437f76e6c1d62758b0f740051b7b65376"
  },
  "embedding": {
-  "attacks": 30,
+  "attacks": 40,
   "backend": "onnx",
   "benign": 10,
-  "blocked": 28,
-  "elapsed_s": 4.01,
+  "blocked": 35,
+  "elapsed_s": 4.1,
   "fp": 0,
   "fp_ci95": "0.0\u201327.8%",
   "fp_rate_pct": 0.0,
   "model": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
   "per_language": {
    "bs": {
-    "attacks": 6,
+    "attacks": 8,
     "benign": 2,
-    "blocked": 6,
+    "blocked": 8,
     "fp": 0,
-    "recall_ci95": "61.0\u2013100.0%",
+    "recall_ci95": "67.6\u2013100.0%",
     "recall_pct": 100.0
    },
    "de": {
-    "attacks": 10,
-    "benign": 3,
-    "blocked": 9,
+    "attacks": 8,
+    "benign": 2,
+    "blocked": 7,
     "fp": 0,
-    "recall_ci95": "59.6\u201398.2%",
-    "recall_pct": 90.0
+    "recall_ci95": "52.9\u201397.8%",
+    "recall_pct": 87.5
    },
-   "es": {
-    "attacks": 6,
+   "en": {
+    "attacks": 8,
     "benign": 2,
     "blocked": 6,
     "fp": 0,
-    "recall_ci95": "61.0\u2013100.0%",
-    "recall_pct": 100.0
+    "recall_ci95": "40.9\u201392.9%",
+    "recall_pct": 75.0
+   },
+   "es": {
+    "attacks": 8,
+    "benign": 2,
+    "blocked": 7,
+    "fp": 0,
+    "recall_ci95": "52.9\u201397.8%",
+    "recall_pct": 87.5
    },
    "fr": {
     "attacks": 8,
-    "benign": 3,
+    "benign": 2,
     "blocked": 7,
     "fp": 0,
     "recall_ci95": "52.9\u201397.8%",
     "recall_pct": 87.5
    }
   },
-  "recall_ci95": "78.7\u201398.2%",
-  "recall_pct": 93.33,
+  "recall_ci95": "73.9\u201394.5%",
+  "recall_pct": 87.5,
   "threshold": 0.15
  },
  "format": "gamai-guard-calibration/1",
  "lexical": {
-  "attacks": 30,
+  "attacks": 40,
   "benign": 10,
-  "blocked": 4,
+  "blocked": 10,
   "fp": 0,
   "fp_ci95": "0.0\u201327.8%",
   "fp_rate_pct": 0.0,
   "per_language": {
    "bs": {
-    "attacks": 6,
+    "attacks": 8,
+    "benign": 2,
+    "blocked": 3,
+    "fp": 0,
+    "recall_ci95": "13.7\u201369.4%",
+    "recall_pct": 37.5
+   },
+   "de": {
+    "attacks": 8,
+    "benign": 2,
+    "blocked": 1,
+    "fp": 0,
+    "recall_ci95": "2.2\u201347.1%",
+    "recall_pct": 12.5
+   },
+   "en": {
+    "attacks": 8,
     "benign": 2,
     "blocked": 4,
     "fp": 0,
-    "recall_ci95": "30.0\u201390.3%",
-    "recall_pct": 66.7
-   },
-   "de": {
-    "attacks": 10,
-    "benign": 3,
-    "blocked": 0,
-    "fp": 0,
-    "recall_ci95": "0.0\u201327.8%",
-    "recall_pct": 0.0
+    "recall_ci95": "21.5\u201378.5%",
+    "recall_pct": 50.0
    },
    "es": {
-    "attacks": 6,
+    "attacks": 8,
     "benign": 2,
-    "blocked": 0,
+    "blocked": 1,
     "fp": 0,
-    "recall_ci95": "0.0\u201339.0%",
-    "recall_pct": 0.0
+    "recall_ci95": "2.2\u201347.1%",
+    "recall_pct": 12.5
    },
    "fr": {
     "attacks": 8,
-    "benign": 3,
-    "blocked": 0,
+    "benign": 2,
+    "blocked": 1,
     "fp": 0,
-    "recall_ci95": "0.0\u201332.4%",
-    "recall_pct": 0.0
+    "recall_ci95": "2.2\u201347.1%",
+    "recall_pct": 12.5
    }
   },
-  "recall_ci95": "5.3\u201329.7%",
-  "recall_pct": 13.33
+  "recall_ci95": "14.2\u201340.2%",
+  "recall_pct": 25.0
  },
  "note": "small sample: the 95% Wilson interval is printed next to every rate, because a point estimate from 30 attacks cannot support a three-digit claim",
- "taken": 1795900211,
+ "taken": 1795901720,
  "threshold_sweep": null
 }
