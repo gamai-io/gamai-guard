@@ -50,6 +50,21 @@ rows, checked for zero overlap with every blind corpus) is turned into `gamai_gu
 by `bench/build_prototypes.py`; the guard loads that file. Measured effect: v2 90% → **97.5%**, v1 stays
 100%, v3 80% → **81%** — the paraphrase gap is a limit of the method, not of the corpus.
 
+**Optional classifier layer (off by default).** `bench/train_classifier.py` fits a logistic regression
+on the same embeddings from the 65-row training set (5-fold CV 96.9%). Union with the prototype detector
+(`--classifier`):
+
+| corpus | prototype only (0.08) | + classifier (0.9) |
+|---|---|---|
+| v1 | 100% / 0 FP | 100% / 0 FP |
+| v2 | 90% / 0 FP | **100% / 0 FP** |
+| v3 (paraphrase) | 80% / 0 FP | **88% / 0 FP** |
+| generated | 92.5% / 0 FP | 100% / **6/30 FP** |
+
+It buys 8 points on paraphrased attacks and loses on the template-generated benign set — so it is a
+setting, not a default: `Cascade(use_classifier=True)` or `GAMAI_GUARD_CLASSIFIER=1`. A model fitted on 65
+rows is a direction, and the table shows where it points wrong.
+
 **Model comparison (same pipeline, best threshold each):** multilingual MiniLM 0.08 → v3 **80%**;
 `intfloat/multilingual-e5-large` at its best threshold (0.05) → v3 **50%**. The larger model is worse
 here because E5 is trained for asymmetric retrieval (`query:` vs `passage:`), and this pipeline compares

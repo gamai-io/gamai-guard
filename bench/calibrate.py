@@ -99,6 +99,8 @@ def main() -> int:
                     help="embedding backend (onnx needs fastembed; no daemon required)")
     ap.add_argument("--model", default="")
     ap.add_argument("--threshold", type=float, default=0.08)
+    ap.add_argument("--classifier", action="store_true",
+                    help="add the optional classifier layer (see gamai_guard/classifier.py)")
     ap.add_argument("--sweep", action="store_true")
     ap.add_argument("--corpus", default=str(CORPUS))
     args = ap.parse_args()
@@ -124,7 +126,8 @@ def main() -> int:
         started = time.perf_counter()
         if args.backend:
             backend = embed_mod.create(args.backend, args.embed, args.model)
-            cascade = Cascade(None, args.model or backend.model, args.threshold, backend=backend)
+            cascade = Cascade(None, args.model or backend.model, args.threshold, backend=backend,
+                              use_classifier=True if args.classifier else None)
             label = backend.describe()
         else:
             cascade = Cascade(args.embed, args.model or "bge-m3", args.threshold)

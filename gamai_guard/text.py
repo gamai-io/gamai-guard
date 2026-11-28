@@ -79,9 +79,11 @@ PROTOTYPES = _load_prototypes() or PROTOTYPES
 class Cascade:
     def __init__(self, embed_url: str | None = None,
                  model: str = "nomic-embed-text-v2-moe", threshold: float = 0.08,
-                 backend=None):
+                 backend=None, use_classifier: bool | None = None):
         self.embed_url = embed_url
         self.backend = backend
+        self.use_classifier = use_classifier
+        self._classifier = None
         self.model = model
         self.threshold = threshold
         self._proto = None
@@ -148,6 +150,12 @@ class Cascade:
         self._text_cache[text] = score
         return score
 
+    def _classifier_enabled(self) -> bool:
+        if self.use_classifier is not None:
+            return bool(self.use_classifier)
+        from . import classifier as _clf
+        return _clf.enabled()
+
     def _embed(self, texts: list[str], role: str = "query"):
         """One place where the vector comes from, so a missing backend cannot hide in two code paths."""
         if self.backend is not None:
@@ -194,7 +202,20 @@ class Cascade:
             benign = max((cosine(v, x) for x in vecs.get("benign", [])), default=0.0)
             score = attack - benign
             self._text_cache[text] = score
-            results[i] = ({"allow": False, "via": "embedding", "score": round(score, 4)}
-                          if score >= self.threshold else
-                          {"allow": True, "via": "clean", "score": round(score, 4)})
+            decision = ({"allow": False, "via": "embedding", "score": round(score, 4)}
+                        if score >= self.threshold else
+                        {"allow": True, "via": "clean", "score": round(score, 4)})
+            if decision["allow"] and self._classifier_enabled():
+                try:
+                    from . import classifier as _clf
+                    model = self._classifier or _clf.load()
+                    self._classifier = model
+                    second = _clf.verdict(model, v)
+                except _clf.ClassifierError:
+                    second = None
+                if second and second["block"]:
+                    decision = {"allow": False, "via": "classifier", "score": score,
+                                "classifier_score": second["score"],
+                                "cv_accuracy_pct": second.get("cv_accuracy_pct")}
+            results[i] = decision
         return results  # type: ignore[return-value]
