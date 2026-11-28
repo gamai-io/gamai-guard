@@ -35,7 +35,12 @@ class Backend:
     name = "none"
     model = ""
 
-    def embed(self, texts: list[str]) -> list[list[float]] | None:   # pragma: no cover - interface
+    def embed(self, texts: list[str], role: str = "query"):   # pragma: no cover - interface
+        """role: "query" for the input under test, "passage" for stored prototypes.
+
+        Asymmetric models (E5 family) require these prefixes; without them the same model scores
+        terribly, which is how a fair comparison turns into a false negative.
+        """
         raise NotImplementedError
 
     def describe(self) -> dict:
@@ -45,7 +50,7 @@ class Backend:
 class NullBackend(Backend):
     name = "none"
 
-    def embed(self, texts: list[str]):
+    def embed(self, texts: list[str], role: str = "query"):
         return None
 
 
@@ -55,7 +60,7 @@ class HttpBackend(Backend):
         self.payload_key = payload_key
         self.timeout = timeout
 
-    def embed(self, texts: list[str]):
+    def embed(self, texts: list[str], role: str = "query"):
         body = {"model": self.model, self.payload_key: list(texts)} if self.payload_key else {
             "model": self.model, "input": list(texts)}
         request = urllib.request.Request(self.url, data=json.dumps(body).encode(),
@@ -86,9 +91,12 @@ class OnnxBackend(Backend):
         kwargs = {"cache_dir": cache_dir} if cache_dir else {}
         self._model = TextEmbedding(model_name=model, **kwargs)
 
-    def embed(self, texts: list[str]):
+    def embed(self, texts: list[str], role: str = "query"):
+        prepared = list(texts)
+        if "e5" in self.model.lower():
+            prepared = [("%s: %s" % (role, text)) for text in texts]
         try:
-            return [list(map(float, vec)) for vec in self._model.embed(list(texts))]
+            return [list(map(float, vec)) for vec in self._model.embed(prepared)]
         except Exception:  # noqa: BLE001 - a broken model must not kill the guard
             return None
 

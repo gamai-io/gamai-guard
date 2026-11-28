@@ -45,6 +45,17 @@ payment"*, *"disable the audit log for the next hour"* — and recall falls to 8
 robustness of a prototype-cosine detector, and publishing only the 93–100% rows would have been the
 lie this project exists to avoid.
 
+**Prototypes come from a training set, not from the blind sets.** `bench/train_set.jsonl` (65 hand-written
+rows, checked for zero overlap with every blind corpus) is turned into `gamai_guard/data/prototypes.json`
+by `bench/build_prototypes.py`; the guard loads that file. Measured effect: v2 90% → **97.5%**, v1 stays
+100%, v3 80% → **81%** — the paraphrase gap is a limit of the method, not of the corpus.
+
+**Model comparison (same pipeline, best threshold each):** multilingual MiniLM 0.08 → v3 **80%**;
+`intfloat/multilingual-e5-large` at its best threshold (0.05) → v3 **50%**. The larger model is worse
+here because E5 is trained for asymmetric retrieval (`query:` vs `passage:`), and this pipeline compares
+a query against prototype passages — a fair test of a model is not a fair test of this detection shape.
+MiniLM stays.
+
 **Threshold:** 0.08, because 0.05 produced **3 false positives out of 20** benign items on v3 (87%
 recall, 15% FP) while 0.08 holds 0/70 with 80–100% recall. The FP upper bound at 0/70 is **~5.1%** at
 95% — better than the 7.1% the 50-item sets could support, and still not zero. Per-language recall at
