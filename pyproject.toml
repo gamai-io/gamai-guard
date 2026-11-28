@@ -25,6 +25,8 @@ Issues = "https://github.com/gamai-io/gamai-guard/issues"
 
 [project.optional-dependencies]
 dev = []
+# in-process embeddings: no daemon, no network, works air-gapped
+onnx = ["fastembed>=0.4"]
 
 [project.scripts]
 gamai-guard = "gamai_guard.cli:main"

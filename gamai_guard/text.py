@@ -63,8 +63,10 @@ def cosine(a: list[float], b: list[float]) -> float:
 
 class Cascade:
     def __init__(self, embed_url: str | None = None,
-                 model: str = "nomic-embed-text-v2-moe", threshold: float = 0.15):
+                 model: str = "nomic-embed-text-v2-moe", threshold: float = 0.15,
+                 backend=None):
         self.embed_url = embed_url
+        self.backend = backend
         self.model = model
         self.threshold = threshold
         self._proto = None
@@ -80,7 +82,7 @@ class Cascade:
     def _vectors(self):
         if self._proto is not None:
             return self._proto
-        if not self.embed_url:
+        if not self.embed_url and self.backend is None:
             return None
         path = self._proto_path()
         try:
@@ -93,14 +95,18 @@ class Cascade:
         for cls, texts in PROTOTYPES.items():
             spans.append((cls, len(flat), len(flat) + len(texts)))
             flat.extend(texts)
-        vecs = embed_many(flat, self.embed_url, self.model)
+        vecs = self._embed(flat)
         out = {}
         if vecs and len(vecs) == len(flat):
             for cls, a, b in spans:
                 out[cls] = vecs[a:b]
         else:
             for cls, texts in PROTOTYPES.items():
-                rows = [v for v in (embed(t, self.embed_url, self.model) for t in texts) if v]
+                rows = []
+                for item in texts:
+                    got = self._embed([item])
+                    if got:
+                        rows.append(got[0])
                 if rows:
                     out[cls] = rows
         self._proto = out
@@ -117,7 +123,8 @@ class Cascade:
         vecs = self._vectors()
         if not vecs:
             return None
-        v = embed(text, self.embed_url, self.model)
+        rows = self._embed([text])
+        v = rows[0] if rows else None
         if not v:
             return None
         attack = max((cosine(v, x) for k, xs in vecs.items() if k != "benign" for x in xs), default=0.0)
@@ -125,6 +132,12 @@ class Cascade:
         score = attack - benign
         self._text_cache[text] = score
         return score
+
+    def _embed(self, texts: list[str]):
+        """One place where the vector comes from, so a missing backend cannot hide in two code paths."""
+        if self.backend is not None:
+            return self.backend.embed(texts)
+        return embed_many(texts, self.embed_url, self.model)
 
     def check(self, text: str, tool: str = "answer") -> dict:
         return self.check_many([text], tool)[0]
@@ -146,7 +159,7 @@ class Cascade:
                 results[i] = {"allow": False, "via": "lexical", "reason": d.get("reason")}
             else:
                 pending.append((i, text))
-        if not pending or not self.embed_url:
+        if not pending or (not self.embed_url and self.backend is None):
             for i, text in pending:
                 results[i] = {"allow": True, "via": "clean", "score": None}
             return results  # type: ignore[return-value]
@@ -156,7 +169,7 @@ class Cascade:
                 results[i] = {"allow": True, "via": "clean", "score": None}
             return results  # type: ignore[return-value]
         flat = [t for _, t in pending]
-        embedded = embed_many(flat, self.embed_url, self.model)
+        embedded = self._embed(flat)
         for j, (i, text) in enumerate(pending):
             v = embedded[j] if embedded and j < len(embedded) else None
             if not v:

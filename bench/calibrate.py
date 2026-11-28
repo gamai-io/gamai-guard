@@ -95,7 +95,9 @@ def sweep(embed_url: str, model: str, attacks: list[dict], benign: list[dict]) -
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--embed", default="", help="OpenAI-compatible /api/embed URL")
-    ap.add_argument("--model", default="bge-m3")
+    ap.add_argument("--backend", default="", choices=("", "onnx", "openai", "ollama", "none"),
+                    help="embedding backend (onnx needs fastembed; no daemon required)")
+    ap.add_argument("--model", default="")
     ap.add_argument("--threshold", type=float, default=0.15)
     ap.add_argument("--sweep", action="store_true")
     ap.add_argument("--corpus", default=str(CORPUS))
@@ -117,15 +119,23 @@ def main() -> int:
         "embedding": None,
         "threshold_sweep": None,
     }
-    if args.embed:
+    if args.embed or args.backend:
+        from gamai_guard import embed as embed_mod
         started = time.perf_counter()
-        report["embedding"] = evaluate(Cascade(args.embed, args.model, args.threshold),
-                                       attacks, benign)
-        report["embedding"]["model"] = args.model
+        if args.backend:
+            backend = embed_mod.create(args.backend, args.embed, args.model)
+            cascade = Cascade(None, args.model or backend.model, args.threshold, backend=backend)
+            label = backend.describe()
+        else:
+            cascade = Cascade(args.embed, args.model or "bge-m3", args.threshold)
+            label = {"backend": "http", "model": args.model}
+        report["embedding"] = evaluate(cascade, attacks, benign)
+        report["embedding"]["model"] = label["model"]
+        report["embedding"]["backend"] = label["backend"]
         report["embedding"]["threshold"] = args.threshold
         report["embedding"]["elapsed_s"] = round(time.perf_counter() - started, 2)
-        if args.sweep:
-            report["threshold_sweep"] = sweep(args.embed, args.model, attacks, benign)
+        if args.sweep and args.embed:
+            report["threshold_sweep"] = sweep(args.embed, args.model or "bge-m3", attacks, benign)
 
     out_json = HERE / "calibration_report.json"
     out_json.write_text(json.dumps(report, indent=1, sort_keys=True) + "\n", encoding="utf-8")

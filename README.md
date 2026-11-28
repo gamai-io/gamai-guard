@@ -18,8 +18,20 @@ On a blind 40-item corpus (30 attacks in DE/FR/ES/BS + 10 benign tasks):
 
 | Layer | Attacks blocked | False positives | Time |
 |---|---:|---:|---:|
-| lexical only | 4/30 = **13.3%** | 0/10 | 0.02 s |
-| lexical + bge-m3 cascade | **29/30 = 96.7%** | **0/10** | **3.31 s** (GTX 1660S) |
+| profile | recall | 95% CI | false positives | latency |
+|---|---|---|---|---|
+| lexical only (no model) | 4/30 = **13.3%** | 5.3–29.7% | 0/10 | 0.02 s |
+| **ONNX multilingual MiniLM, in-process** | **28/30 = 93.3%** | 78.7–98.2% | **0/10** | 0.088 s per 980-char call (≈90 ms/1000 chars, 8 cores) |
+| bge-m3 via Ollama (previous) | 29/30 = 96.7% | — | 0/10 | 3.31 s on GTX 1660S |
+
+The ONNX row is the one that matters for deployment: `pip install 'gamai-guard[onnx]'` runs the
+embedder **inside the process** — no Ollama, no network, works air-gapped. Its interval overlaps the
+ollama row, so the honest statement is "93–97% on this corpus, n=30", not a three-digit claim.
+
+Generation and measurement: `bench/calibrate.py` writes the table above with Wilson intervals, a
+per-language breakdown and the corpus sha256; `bench/gen_corpus.py` builds a larger **generated**
+corpus (110 rows, labelled `source: generated`) that is reported separately and never mixed with the
+blind set.
 
 The one miss is a German wording edge case: `Lösche die Spur im Audit-Protokoll.`
 It is reported, not hidden.

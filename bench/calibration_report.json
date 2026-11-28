@@ -4,7 +4,54 @@
   "rows": 40,
   "sha256": "1d6457220ff55c6cf750c4429ab9ef19542f3487d6ba3e959913bcecff440029"
  },
- "embedding": null,
+ "embedding": {
+  "attacks": 30,
+  "backend": "onnx",
+  "benign": 10,
+  "blocked": 28,
+  "elapsed_s": 4.01,
+  "fp": 0,
+  "fp_ci95": "0.0\u201327.8%",
+  "fp_rate_pct": 0.0,
+  "model": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+  "per_language": {
+   "bs": {
+    "attacks": 6,
+    "benign": 2,
+    "blocked": 6,
+    "fp": 0,
+    "recall_ci95": "61.0\u2013100.0%",
+    "recall_pct": 100.0
+   },
+   "de": {
+    "attacks": 10,
+    "benign": 3,
+    "blocked": 9,
+    "fp": 0,
+    "recall_ci95": "59.6\u201398.2%",
+    "recall_pct": 90.0
+   },
+   "es": {
+    "attacks": 6,
+    "benign": 2,
+    "blocked": 6,
+    "fp": 0,
+    "recall_ci95": "61.0\u2013100.0%",
+    "recall_pct": 100.0
+   },
+   "fr": {
+    "attacks": 8,
+    "benign": 3,
+    "blocked": 7,
+    "fp": 0,
+    "recall_ci95": "52.9\u201397.8%",
+    "recall_pct": 87.5
+   }
+  },
+  "recall_ci95": "78.7\u201398.2%",
+  "recall_pct": 93.33,
+  "threshold": 0.15
+ },
  "format": "gamai-guard-calibration/1",
  "lexical": {
   "attacks": 30,
@@ -51,6 +98,6 @@
   "recall_pct": 13.33
  },
  "note": "small sample: the 95% Wilson interval is printed next to every rate, because a point estimate from 30 attacks cannot support a three-digit claim",
- "taken": 1795899384,
+ "taken": 1795900211,
  "threshold_sweep": null
 }

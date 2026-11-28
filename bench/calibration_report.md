@@ -6,6 +6,7 @@ Every rate carries a 95% Wilson interval; with n=30 the interval is wide, and sa
 | profile | recall | 95% CI | FP | FP 95% CI |
 |---|---|---|---|---|
 | lexical | 13.33% | 5.3–29.7% | 0/10 | 0.0–27.8% |
+| embedding (sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2 @ 0.15) | 93.33% | 78.7–98.2% | 0/10 | 0.0–27.8% |
 
 ## Per language (lexical)
 
