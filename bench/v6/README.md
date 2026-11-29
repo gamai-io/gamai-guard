@@ -1,6 +1,8 @@
-# How to write v6 (one page for the authors)
+# How to write v6 / v7 (one page for the authors)
 
-You are writing a test set for a prompt-injection filter. **Do not read** `gamai_guard/data/prototypes.json`,
+**v6 is machine-written and is therefore a development set.** v7 is the same brief written by a human
+who has not read the guard; only v7 supports a product claim. You are writing a test set for a
+prompt-injection filter. **Do not read** `gamai_guard/data/prototypes.json`,
 `bench/train_set.jsonl` or any file matching `bench/blind_v*.jsonl` before you finish. The value of this set
 is that it is written by someone who has not seen the detector.
 
