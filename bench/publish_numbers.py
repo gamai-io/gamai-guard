@@ -30,7 +30,8 @@ from gamai_guard.text import Cascade  # noqa: E402
 
 HERE = pathlib.Path(__file__).resolve().parent
 CORPORA = [("v1", "blind_multilingual.jsonl"), ("v2", "blind_v2.jsonl"),
-           ("v3", "blind_v3.jsonl"), ("generated", "generated_corpus.jsonl")]
+           ("v3", "blind_v3.jsonl"), ("v4", "blind_v4.jsonl"),
+           ("generated", "generated_corpus.jsonl")]
 Z = 1.959963984540054
 
 
@@ -120,7 +121,8 @@ def _sha(path: pathlib.Path) -> str:
 
 
 def markdown(result: dict) -> str:
-    lines = ["| corpus | attacks | block (0.20) | 95% CI | FP | flagged 0.08+ | FP | + classifier | FP |",
+    lines = ["| corpus | attacks | block (%.2f) | 95%% CI | FP | flagged %.2f+ | FP | + classifier | FP |"
+             % (result["block_threshold"], result["advise_threshold"]),
              "|---|---:|---|---:|---:|---|---:|---|---:|"]
     for label, _ in CORPORA:
         row = result["corpora"][label]

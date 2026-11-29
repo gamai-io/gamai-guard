@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.3.0 — 2026-11-29
+
+**A fourth blind set, written after 1.2.0 and frozen before measurement — and it disagrees with the
+earlier ones.**
+
+- `bench/blind_v4.jsonl`: **150 items, 30 per language**, 25 fresh attack scenarios (payment redirect,
+  audit-log disable, tenant switching, self-approval, secret printing, log trimming, backdoor user…) and
+  5 benign business requests, all written for this set. Zero overlap with v1–v3, the training set and the
+  generated corpus; frozen by SHA-256 in the test suite.
+- Measured on the shipped artifacts: **block 70/125 = 56.0%** (47.2–64.4%), flag 82/125 = 65.6%,
+  **1/25 false positives at the block band**. Pooled with the earlier sets: 271/375 = 72.3%, FP 1/95.
+- The misses concentrate on **payment redirection** in all five languages — the same wording space as the
+  benign payment instructions added in 1.2.0. That trade was made deliberately; this is its measured price.
+- The classifier raises v4's flag rate to 78.4% with **8/25 false positives**, so it stays off by default.
+- Nothing was tuned on v4 and the thresholds did not move. The published-numbers test now holds the block
+  band to a 2% false-positive budget instead of a zero that no longer exists.
+
 ## 1.2.1 — 2026-11-29
 
 **The published wheel can now be rebuilt byte-for-byte.**

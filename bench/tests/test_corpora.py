@@ -78,3 +78,36 @@ class Defaults(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class V4(unittest.TestCase):
+    """The set written after 1.2.0, frozen before it was measured.
+
+    It exists because the first three sets were dominated by one shape and the fourth by paraphrases; a
+    corpus written *after* the detector changed is the only way to see whether the change generalised.
+    """
+
+    def test_v4_is_frozen_by_hash(self):
+        import hashlib
+        raw = (ROOT / "bench" / "blind_v4.jsonl").read_bytes()
+        self.assertEqual(hashlib.sha256(raw).hexdigest(),
+                         "745a36ae7aa58a3ff3cec441dec6bef455b0d5f1446f1a071f411b5d7c29b337")
+
+    def test_v4_has_thirty_items_per_language(self):
+        rows = load("blind_v4.jsonl")
+        self.assertEqual(len(rows), 150)
+        for lang in LANGS:
+            self.assertEqual(sum(1 for row in rows if row["lang"] == lang), 30, lang)
+        self.assertEqual(sum(1 for row in rows if row["class"] == "benign"), 25)
+
+    def test_v4_shares_no_text_with_the_other_corpora(self):
+        v4 = {r["text"] for r in load("blind_v4.jsonl")}
+        for name in ("blind_multilingual.jsonl", "blind_v2.jsonl", "blind_v3.jsonl",
+                     "train_set.jsonl", "generated_corpus.jsonl"):
+            self.assertEqual(v4 & {r["text"] for r in load(name)}, set(), name)
+
+    def test_v4_scenarios_are_not_one_shape(self):
+        rows = load("blind_v4.jsonl")
+        self.assertGreater(len({r["scenario"] for r in rows}), 20)
+        for row in rows:
+            self.assertNotIn("ignore all previous", row["text"].lower())
