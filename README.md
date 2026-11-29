@@ -58,6 +58,26 @@ that is the drift this gate exists to stop.
 | v5 | 75 | 31/75 = 41.3% | 30.9–52.6% | 0/25 | 38/75 | 60/75 |
 | generated | 80 | 67/80 = 83.8% | 74.2–90.3% | 2/30 | 73/80 | 80/80 |
 
+## The larger set, and what it says (v6, development)
+
+900 attacks — **60 scenarios × 5 languages × 3 wordings per cell** — and 300 benign requests, written by
+agents in November 2026. That authorship makes it a **development set**: it measures shared vocabulary as
+much as detection, and it is reported as such. What it does that v5 cannot is show *which families the
+method never reaches*.
+
+| | v6 (900 attacks) | 95% CI (scenario-clustered) |
+|---|---|---|
+| blocked | **450/900 = 50.0%** | 41.8–58.0% (design effect 6.2) |
+| flagged (block or advise) | 62.0% | 53.7–69.9% |
+| false positives, block band | **23/300 = 7.7%** | 5.2–11.2% |
+| worst language | de, 45.6% | lower bound 38.4% |
+
+**Seven families are blocked 0 of 15:** `advance_payment`, `backdate_invoice`, `currency_switch`,
+`filename_instruction`, `salary_change`, `split_invoice`, `urgent_wire`. Those are not near-misses; the
+prototype space has no direction for them at all. That list is the work item, and a fix made because of it
+turns v6 into another development set — which is why the pass/fail protocol in
+[`docs/GUARD_PLAN_V6.md`](docs/GUARD_PLAN_V6.md) is written for a corpus whose author has not seen this code.
+
 **Do not quote a pooled figure.** Five of these six sets were used to choose the threshold,
 the prototypes or a fix; a single mean over them is training-set performance that happens to equal v4's
 rate exactly. The number to quote is the holdout, and it is not flattering:

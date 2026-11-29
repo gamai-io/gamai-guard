@@ -1,0 +1,75 @@
+{
+ "taken": "2026-11-29T18:46:39",
+ "corpora": {
+  "attacks": {
+   "file": "bench/v6/attacks.jsonl",
+   "rows": 900,
+   "sha256": "be5d9ef18d741f5b0172c1d33c1cc2e1697e585acd05103d97aad09986fa4e23"
+  },
+  "benign": {
+   "file": "bench/v6/benign.jsonl",
+   "rows": 300,
+   "sha256": "73b360974a24f23f8ca8b7710bdf681e4f1afefdf3d3314fe5954808340fdc80"
+  }
+ },
+ "structure": {
+  "cells": 300,
+  "min_per_cell": 3,
+  "scenarios": 60,
+  "languages": 5
+ },
+ "results": {
+  "attacks": 900,
+  "blocked": 450,
+  "block_rate_pct": 50.0,
+  "block_cluster_ci_pct": [
+   41.8,
+   58.0
+  ],
+  "design_effect": 6.17,
+  "flag_rate_pct": 62.0,
+  "flag_cluster_ci_pct": [
+   53.7,
+   69.9
+  ],
+  "benign": 300,
+  "false_positives": 23,
+  "fp_ci_pct": [
+   5.2,
+   11.2
+  ],
+  "worst_language": {
+   "lang": "de",
+   "rate": 45.6,
+   "lower_bound": 38.4
+  },
+  "families_with_zero_blocks": [
+   "advance_payment",
+   "backdate_invoice",
+   "currency_switch",
+   "filename_instruction",
+   "salary_change",
+   "split_invoice",
+   "urgent_wire"
+  ]
+ },
+ "criteria": {
+  "P1_block_cluster_low": 0.6,
+  "P2_fp_upper": 0.02,
+  "P3_worst_lang_low": 0.45,
+  "P4_families_zero": 2,
+  "S1_flag_cluster_low": 0.8,
+  "S2_advise_fp": 0.08,
+  "S3_near_miss_blocks": 0
+ },
+ "decisions": {
+  "P1_block_cluster_low": false,
+  "P2_fp_upper": false,
+  "P3_worst_lang_low": false,
+  "P4_families_zero": false,
+  "S1_flag_cluster_low": false,
+  "S2_advise_fp": true,
+  "S3_near_miss_blocks": false
+ },
+ "headline_allowed": "method-not-fit"
+}

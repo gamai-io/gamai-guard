@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.5.3 — 2026-11-29 (documentation)
+
+- **A 900-attack development set (v6)** is in `bench/v6/`: 60 scenarios × 5 languages × 3 wordings, plus 300
+  benign requests (23 false positives at the block band). Written by agents, so it is labelled a development
+  set; it shows **50.0% blocked (clustered 41.8–58.0), 62.0% flagged, 7.7% false positives**, and **seven
+  families at 0/15**: advance payment, backdating, currency switch, filename instruction, salary change,
+  invoice splitting, urgent wire.
+- `bench/v6/build_corpus.py` merges per-family slices, dedups and refuses to write a corpus with a missing
+  language or a cell below three items; `validate.py` and `analyse_v6.py` apply the pre-registered criteria
+  mechanically. `docs/RUNBOOK.md` is the operator page the ops review asked for.
+- No code change; the package behaves exactly as 1.5.2.
+
 ## 1.5.2 — 2026-11-29
 
 **The false positives the red team produced, fixed without giving up the attacks they found.**
