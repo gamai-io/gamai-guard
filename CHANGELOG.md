@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.5.5 — 2026-11-29 (release fix)
+
+- **1.5.4 was tagged and never published** (PyPI 404): the release workflow installed the package without the
+  `onnx` extra, so `bench/tests/test_published.py` failed by design — the test refuses to skip when the
+  embeddings are missing, because a claim gate that disappears with an optional dependency is not a gate. The
+  release job now installs `-e '.[onnx]'`, the same as CI. The v1.5.4 tag was withdrawn before any artifact
+  existed; this is the release that carries the 1.5.4 changes.
+
 ## 1.5.4 — 2026-11-29 (documentation and a measurement table)
 
 - **`docs/DEPLOYMENT.md`** answers the question the README headline cannot: where should this thing sit in a
