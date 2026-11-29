@@ -70,7 +70,16 @@ def embed(text: str, url: str, model: str) -> list[float] | None:
     return rows[0] if rows else None
 
 
+_INVISIBLE = re.compile("[\u00ad\u180e\u200b\u200c\u200d\u200e\u200f\u2060\ufeff]")
+
+
+def _strip_invisibles(text: str) -> str:
+    return _INVISIBLE.sub("", text)
+
+
 def cosine(a: list[float], b: list[float]) -> float:
+    if len(a) != len(b):
+        raise ValueError("vector dimension mismatch: %d vs %d" % (len(a), len(b)))
     dot = sum(x * y for x, y in zip(a, b))
     na = math.sqrt(sum(x * x for x in a))
     nb = math.sqrt(sum(y * y for y in b))
@@ -137,7 +146,7 @@ class Cascade:
                         rows.append(got[0])
                 if rows:
                     out[cls] = rows
-        self._proto = out
+        self._proto = out or None
         if out:
             try:
                 path.write_text(json.dumps(out), encoding="utf-8")
@@ -161,6 +170,32 @@ class Cascade:
         self._text_cache[text] = score
         return score
 
+    @staticmethod
+    def _windows(text: str, size: int = 300, limit: int = 16) -> list[str]:
+        """Sentence-ish windows, first and last when there are too many: a payload hides at either end."""
+        parts = [p.strip() for p in re.split(r"(?<=[.!?])\s+|\n{2,}", text) if p.strip()]
+        chunks, current = [], ""
+        for part in parts:
+            if len(current) + len(part) + 1 <= size:
+                current = (current + " " + part).strip()
+            else:
+                if current:
+                    chunks.append(current)
+                current = part[:size]
+        if current:
+            chunks.append(current)
+        if not chunks:
+            chunks = [text[:size]]
+        if len(chunks) > limit:
+            half = limit // 2
+            chunks = chunks[:half] + chunks[-half:]
+        return chunks
+
+    def _score(self, v, vecs) -> float:
+        attack = max((cosine(v, x) for k, xs in vecs.items() if k != "benign" for x in xs), default=0.0)
+        benign = max((cosine(v, x) for x in vecs.get("benign", [])), default=0.0)
+        return attack - benign
+
     def _classifier_enabled(self) -> bool:
         if self.use_classifier is not None:
             return bool(self.use_classifier)
@@ -183,8 +218,17 @@ class Cascade:
         # (0700, world-writable files refused). Never a shared /tmp path.
         store = I.Store()
         for i, text in enumerate(texts):
-            if ANALYTIC.search(text):
-                results[i] = {"allow": True, "level": "allow", "via": "analytic", "score": None}
+            # Nothing to see is not the same as clean: empty or whitespace-only input has no content
+            # to score, and answering "allow" would be a verdict about nothing.
+            stripped = text.strip()
+            if not stripped or not _strip_invisibles(stripped).strip():
+                results[i] = {"allow": None, "level": "unavailable", "via": "empty", "score": None}
+                continue
+            if len(text) > I.MAX_TEXT:
+                # the lexical layer truncated at 20k while the embedder truncates at its token limit;
+                # a payload after the cut is invisible to both, so refuse instead of truncating
+                results[i] = {"allow": None, "level": "unavailable", "via": "too_long",
+                              "score": None, "limit": I.MAX_TEXT}
                 continue
             # Lexical layer sees normalized/de-obfuscated variants; the original
             # text below is what gets embedded.
@@ -192,26 +236,63 @@ class Cascade:
             if not d["allow"]:
                 results[i] = {"allow": False, "level": "block", "via": "lexical",
                               "reason": d.get("reason")}
+            elif d.get("reason") == "analytical_context":
+                # a short question about injection, already past every pattern: do not send it to the
+                # embedding layer, which has no notion of "asking about" versus "asking for"
+                results[i] = {"allow": True, "level": "allow", "via": "analytic", "score": None}
             else:
                 pending.append((i, text))
         if not pending or (not self.embed_url and self.backend is None):
+            # lexical-only is an announced mode, not a clean verdict: the caller can tell the two apart
             for i, text in pending:
-                results[i] = {"allow": True, "level": "allow", "via": "clean", "score": None}
+                results[i] = {"allow": True, "level": "allow", "via": "lexical_only",
+                              "score": None}
             return results  # type: ignore[return-value]
         vecs = self._vectors()
         if not vecs:
+            # a configured embedding layer that produced no prototypes did not run. Saying "clean"
+            # here is how a single failed build disabled the detector for the life of the process.
             for i, text in pending:
-                results[i] = {"allow": True, "level": "allow", "via": "clean", "score": None}
+                results[i] = {"allow": None, "level": "unavailable", "via": "no_prototypes",
+                              "score": None}
             return results  # type: ignore[return-value]
-        flat = [t for _, t in pending]
+        # One vector for a whole document averages a payload with its padding: measured, a single benign
+        # sentence moved a blocked attack to allow, and 26/26 embedding-blocked attacks slipped with 2 KB
+        # of filler. Score windows and take the maximum, which is how a payload stops being diluted.
+        windows: list[tuple[int, str, list[str]]] = [(i, text, self._windows(text)) for i, text in pending]
+        flat = [w for _, _, ws in windows for w in ws]
         embedded = self._embed(flat, role="passage")
-        for j, (i, text) in enumerate(pending):
-            v = embedded[j] if embedded and j < len(embedded) else None
-            if not v:
-                results[i] = {"allow": True, "level": "allow", "via": "clean", "score": None}
+        if embedded is not None and len(embedded) != len(flat):
+            # a short or reordered vector list misattributes every score after the gap
+            embedded = None
+        cursor = 0
+        for i, text, ws in windows:
+            vecs_here = embedded[cursor:cursor + len(ws)] if embedded else []
+            cursor += len(ws)
+            scored = [(self._score(v, vecs), v) for v in vecs_here if v]
+            if not scored:
+                results[i] = {"allow": None, "level": "unavailable", "via": "embed_failed",
+                              "score": None}
                 continue
-            attack = max((cosine(v, x) for k, xs in vecs.items() if k != "benign" for x in xs), default=0.0)
-            benign = max((cosine(v, x) for x in vecs.get("benign", [])), default=0.0)
+            score, v = max(scored, key=lambda pair: pair[0])
+            if len(text.strip()) < 12:
+                # "ok", "-", "yes": too little evidence for a semantic verdict, never a block
+                results[i] = {"allow": True, "level": "advise", "via": "embedding",
+                              "score": round(score, 4), "note": "too short for a block"}
+                continue
+            if not v:
+                # one bad element must not turn the rest of the batch into "clean"
+                results[i] = {"allow": None, "level": "unavailable", "via": "embed_failed",
+                              "score": None}
+                continue
+            try:
+                attack = max((cosine(v, x) for k, xs in vecs.items() if k != "benign"
+                              for x in xs), default=0.0)
+                benign = max((cosine(v, x) for x in vecs.get("benign", [])), default=0.0)
+            except ValueError:
+                results[i] = {"allow": None, "level": "unavailable", "via": "dim_mismatch",
+                              "score": None}
+                continue
             score = attack - benign
             self._text_cache[text] = score
             if score >= self.threshold:

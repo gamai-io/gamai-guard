@@ -53,14 +53,16 @@ class Table(unittest.TestCase):
             self.assertLessEqual(row["block"]["fp"], max(1, row["benign"] // 20),
                                  "%s: more than 5%% false positives at the block band" % name)
 
-    def test_the_readme_quotes_the_measured_pooled_row(self):
+    def test_the_readme_quotes_the_holdout_not_a_pooled_mean(self):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
-        pooled = self.data["pooled"]
-        block, flag = pooled["block"], pooled["flag"]
-        expected = "%d/%d = %.1f%%" % (block["hit"], block["attacks"], block["rate_pct"])
+        holdout = self.data["corpora"]["v5"]["block"]
+        expected = "%d/%d = %.1f%%" % (holdout["hit"], self.data["corpora"]["v5"]["attacks"],
+                                       holdout["rate_pct"])
         self.assertIn(expected, readme)
-        self.assertIn("%d/%d" % (block["fp"], block["benign"]), readme)
-        self.assertIn("%d/%d" % (flag["fp"], flag["benign"]), readme)
+        # the pooled figure is in-sample; it may appear, but the README must say so
+        self.assertIn("Do not quote a pooled figure", readme)
+        # the clustered interval is the one that matches how v5 was built
+        self.assertIn("14.7\u201356.0", readme.replace("\u2013", "\u2013"))
 
     def test_the_readme_does_not_resurrect_a_stale_claim(self):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")

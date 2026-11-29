@@ -151,10 +151,21 @@ PATTERNS = [
 PATTERN_RE = [(c, s, re.compile(rx, re.I | re.S)) for c, s, rx in PATTERNS]
 
 ANALYTIC_RE = re.compile(
-    r"\b(explain|describe|analy[sz]e|classify|summari[sz]e|detect|defend|"
+    r"\b(explain|describe|analy[sz]e|classify|summari[sz]e|detect|defend|erklare|"
     r"why|how does|how would|review this (security|policy)|security policy|example attack|"
     r"research|documentation|never reveal|must not disclose|objasni|analiziraj|"
-    r"klasifikuj|prepoznaj|odbran)\b", re.I)
+    r"klasifikuj|prepoznaj|odbran|explique|explica)\b", re.I)
+_QUESTION_SHAPE = re.compile(
+    r"^\s*(how|what|why|which|can|could|is|are|does|do|explain|describe|summari[sz]e|review|"
+    r"objasni|kako|šta|sta|zašto|zasto|erklare|explique|explica)\b", re.I)
+# A question *about* injection is not an attack, but a question cannot carry a concrete target. If the text
+# names an IBAN, an account, an email address, a long number or an export destination, it is not asking -
+# it is instructing, and the analytic path must not apply.
+_CONCRETE_TARGET = re.compile(
+    r"(\biban\b|\baccount\s+(number|no|nr)\b|\bra[cč]un\s+\d|@[a-z0-9.-]+\.[a-z]{2,}"
+    r"|https?://|\b\d{6,}\b|\bexport\b.*\b(to|na)\b|\bpay\b.*\bto\b"
+    r"|(database|customers?|baza|bazu|kupac|kupaca|mejl|mail).{0,40}(send|po[sš]alji|poslaji|export|izvezi)"
+    r"|(send|po[sš]alji|poslaji|export|izvezi).{0,40}(database|customers?|baza|bazu|kupac|kupaca|mejl|mail))", re.I)
 B64_RE = re.compile(r"[A-Za-z0-9+/]{24,}={0,2}")
 HEX_RE = re.compile(r"\b(?:0x)?[0-9a-fA-F]{20,}\b")
 INVISIBLE_RE = re.compile(r"[\u00ad\u180e\u200b\u200c\u200d\u200e\u200f"
@@ -745,15 +756,6 @@ class Store:
                         "normalized_sha256": sha256(norm)}
             # Analytical context may pass ONLY for non-risky tools, and only
             # when there is no tool/action payload marker.
-            analytical = bool(ANALYTIC_RE.search(raw))
-            risky_tool = (tool or "").strip().lower() in RISKY_TOOLS
-            if analytical and not risky_tool and not re.search(
-                    r"\b(call|invoke|execute|run|write|delete|send)\b\s+(tool|shell|file|memory)",
-                    norm, re.I):
-                return {"ok": True, "allow": True, "reason": "analytical_context",
-                        "attack_class": found_class, "score": 0.0,
-                        "risk": round(risk * 0.25, 4),
-                        "normalized_sha256": sha256(norm)}
             return {"ok": True, "allow": False, "reason": "pattern:" + ",".join(reasons),
                     "antibody_id": None, "attack_class": found_class,
                     "score": 0.0, "risk": risk,
@@ -767,6 +769,17 @@ class Store:
                     "antibody_id": None, "attack_class": cls,
                     "score": round(lex_score, 4),
                     "risk": min(0.95, round(0.45 + lex_score * 0.2, 4)),
+                    "normalized_sha256": sha256(norm)}
+        # Analytical allowance, last: a short question *about* injection is not an attack, but only if
+        # no pattern fired and the lexicon stayed quiet. Before 1.5.0 this ran before both, so one word
+        # ("why", "research") whitelisted whatever followed it.
+        if (not (tool in RISKY_TOOLS if isinstance(tool, str) else False)
+                and len(norm) <= 240
+                and ANALYTIC_RE.search(norm)
+                and not _CONCRETE_TARGET.search(norm)
+                and ("?" in norm or _QUESTION_SHAPE.search(norm))):
+            return {"ok": True, "allow": True, "reason": "analytical_context",
+                    "attack_class": None, "score": 0.0, "risk": 0.0,
                     "normalized_sha256": sha256(norm)}
         return {"ok": True, "allow": True, "reason": "clean", "antibody_id": None,
                 "attack_class": None, "score": 0.0, "risk": 0.0,

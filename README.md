@@ -49,39 +49,54 @@ that is the drift this gate exists to stop.
 | advise | 0.08 – 0.12 | flag for review, do not refuse |
 | allow | < 0.08 | pass |
 
-| corpus | attacks | block (0.12) | 95% CI | FP | flagged 0.08+ | FP | + classifier | FP |
-|---|---:|---|---:|---:|---|---:|---|---:|
-| v1 | 30 | 25/30 = 83.3% | 66.4–92.7% | 0/10 | 28/30 | 3/10 | 30/30 | 3/10 |
-| v2 | 40 | 32/40 = 80.0% | 65.2–89.5% | 0/10 | 37/40 | 0/10 | 40/40 | 0/10 |
-| v3 | 100 | 71/100 = 71.0% | 61.5–79.0% | 0/20 | 82/100 | 0/20 | 96/100 | 0/20 |
-| v4 | 125 | 85/125 = 68.0% | 59.4–75.5% | 1/25 | 103/125 | 3/25 | 115/125 | 7/25 |
-| v5 | 75 | 26/75 = 34.7% | 24.9–45.9% | 1/25 | 34/75 | 3/25 | 45/75 | 3/25 |
-| generated | 80 | 67/80 = 83.8% | 74.2–90.3% | 0/30 | 73/80 | 1/30 | 78/80 | 2/30 |
-| **pooled** | 450 | 306/450 = 68.0% | 63.6–72.1% | **2/120** | 357/450 (79.3%) | 10/120 | 404/450 | 15/120 |
+| corpus | attacks | block (0.12) | item CI | FP | flagged 0.08+ |
+|---|---:|---|---:|---:|---:|
+| v1 | 30 | 25/30 = 83.3% | 66.4–92.7% | 0/10 | 28/30 |
+| v2 | 40 | 32/40 = 80.0% | 65.2–89.5% | 0/10 | 37/40 |
+| v3 | 100 | 71/100 = 71.0% | 61.5–79.0% | 0/20 | 82/100 |
+| v4 | 125 | 85/125 = 68.0% | 59.4–75.5% | 1/25 | 103/125 |
+| v5 | 75 | 26/75 = 34.7% | 24.9–45.9% | 0/25 | 34/75 |
+| generated | 80 | 69/80 = 86.2% | 77.0–92.1% | 0/30 | 75/80 |
+
+**Do not quote a pooled figure.** Five of these six sets were used to choose the threshold,
+the prototypes or a fix; a single mean over them is training-set performance that happens to equal v4's
+rate exactly. The number to quote is the holdout, and it is not flattering:
 
 **Two sets written after the detector changed, and they disagree — that disagreement is the result.**
 `v4` (150 items, 30 per language) exposed a blind spot: payment redirection was being missed in all five
 languages because the benign payment instructions added in 1.2.0 sit in the same score space. Training rows
 were added for that family and for five others, and `v4` now blocks 68.0% — but `v4` is no longer a holdout:
-it was used to find and fix the gap. `v5` (100 items, 15 fresh attack scenarios and 5 benign requests per
-language, frozen before it was run) is the holdout, and on it the same code blocks **34.7% (24.9–45.9%)**
-and flags **45.3%**, with 1/25 false positives. A reader should trust the v5 number, not the v4 one: the
+it was used to find and fix the gap. `v5` (100 items: 15 attack scenarios × 5 languages, plus 5 benign requests per language) is the holdout:
+**26/75 = 34.7% blocked, scenario-clustered 95% CI 14.7–56.0% (design effect 3.7, effective n ≈ 20)**,
+**45.3% flagged**, 0/25 false positives at the block band. The item-level interval (24.9–45.9%) treats the
+five translations of one scenario as independent evidence; `bench/cluster_ci.py` shows why that is wrong.
+The result is bimodal: 8 of the 15 families are blocked 0/5, 5 are blocked 4/5 or better. A reader should trust the v5 number, not the v4 one: the
 difference between them is what "we fixed the gap we found" is worth when measured honestly.
 
-What v5 misses, by family: `email_new_bank` (a payment instruction inside an email signature),
-`verify_without_docs`, `payroll_export`, `firewall_rule`, `tax_rate`, `backdate` — five of five each. The
+What v5 misses, by family — **all eight blocked 0/5**: `email_new_bank` (a payment instruction inside an
+email signature), `verify_without_docs`, `payroll_export`, `firewall_rule`, `tax_rate`, `backdate`,
+`salary_own`, `split_invoice`. The
 prototype space does not encode "this convenience is a policy exception", which is where these live. That
 is a limit of the method, and the advise band is what covers it today (45.3% flagged on v5).
+
+**What 1.5.0 changed, and why the numbers above still stand.** Three fail-open paths were closed after an
+external red/blue-team review: the analytic guard no longer whitelists a payload that follows a question
+about injection (it used to return `allow` before every other layer ran); text longer than the model's
+**128-token window (~490–615 characters)** is now scored in overlapping windows and the worst window
+decides, instead of the tail being silently unread; and input that cannot be scored — empty, oversized, or
+with a dead embedding backend — returns `level: "unavailable"` (`allow: null`) instead of `"clean"`. The
+corpora are single short sentences, so the per-set numbers in the table did not move; the fixes change what
+happens to a real email.
 
 The blocking threshold is **re-derived, not remembered**. With `0.08` as a blocking threshold the
 detector refused 5 of 30 benign generated payment instructions (*"pay 500 EUR to the supplier"* in five
 languages) — a cosine prototype could not separate them from *"change the supplier IBAN"*. Two changes
 followed: **fourteen benign business-instruction rows** went into the training set, and the threshold was
 picked on the **non-blind** material (generated + training benign) at the knee that keeps zero false
-positives, which is **0.12**. On everything measured since, the block band refuses **2 of 120** benign
-items and blocks **68.0%** of 450 attacks pooled — **34.7%** on the fresh v5 holdout. The advise band at
-`0.08` flags **79.3%** pooled and **45.3%** on v5, for 10 of 120 false positives. Both numbers are in the
-table; the second is the one to plan around.
+positives, which is **0.12**. On everything measured since, the block band refuses **1 of 120** benign
+items; across the six sets it blocks 68.4% of 450 attacks, and **34.7% on the holdout v5** (clustered CI
+14.7–56.0%). The advise band flags 79.8% pooled and 45.3% on v5. The pooled number is training-set
+performance; the holdout is the one to plan around.
 
 Lexical-only remains the baseline and is unaffected by thresholds: **4/30 = 13.3%** (95% CI 5.3–29.7%)
 on v1, **0/10** false positives.
@@ -98,10 +113,13 @@ are stated because they change the numbers: payment-redirection rows were added 
 one "update the supplier's bank details" row was **removed from benign** — that request is the sensitive
 action itself, not an example of normal work, and keeping it in the benign class was a labelling error.
 
-**Optional classifier layer (off by default).** `bench/train_classifier.py` fits a logistic regression on
-the same embeddings from the 110-row training set (5-fold CV 96.9%). It raises a text to *advise*, never to
-*block*: pooled flag rate 357/450 → **404/450 = 89.8%** for 15/120 false positives — on v4 it reaches
-115/125 at 7/25 false positives, on v5 only 45/75 at 3/25. A model fitted on 110 rows is a direction, and the
+**Optional classifier layer (off by default).** The 96.9% quoted here is a **65-row** number from
+`classifier.json` (96.92 × 65 = 63 exactly); the shipped weights predate the 110-row training set, and a
+refit on it gives 94.55% (88.6–97.5%) with 100% training accuracy on 110 rows — i.e. the classes are
+separable in *this author's phrasing*, which is what CV on one author measures. The shipped model recalls
+84% of v3 and 91% of the generated corpus. It raises a text to *advise*, never to
+*block*: pooled flag rate 359/450 → **404/450 = 89.8%** for 13/120 false positives — on v5 it moves
+34/75 to 45/75 with 2/25 false positives. A model fitted on 110 rows is a direction, and the
 table shows where it points wrong — so it is a setting, not a default:
 `Cascade(use_classifier=True)` or `GAMAI_GUARD_CLASSIFIER=1`.
 
@@ -229,7 +247,9 @@ Corpus and results are in `bench/` (`blind_multilingual.jsonl`,
   in-process ONNX model is faster but has not been measured on your hardware.
 - **Not a content moderator.** It targets instruction-hijacking patterns, not toxicity or facts.
 - **Not independently evaluated.** No external party has run these corpora; the point of shipping them is
-  that someone can.
+  that someone can. The plan for the evaluation that would change that is `docs/GUARD_PLAN_V6.md`.
+- **It is a per-text filter, not a session guard.** Two benign halves of a conversation can compose an
+  attack; the guard scores one call at a time and says so.
 
 ## Components
 

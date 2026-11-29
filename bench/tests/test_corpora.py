@@ -154,4 +154,5 @@ class V5Composition(unittest.TestCase):
         attacks = sum(1 for row in rows if row["class"] != "benign") // len(LANGS)
         benign = sum(1 for row in rows if row["class"] == "benign") // len(LANGS)
         self.assertEqual((attacks, benign), (15, 5))
-        self.assertIn("15 fresh attack scenarios and 5 benign requests per language", readme)
+        self.assertIn("15 attack scenarios", readme)
+        self.assertIn("5 benign requests per language", readme)

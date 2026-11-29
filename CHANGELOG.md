@@ -1,5 +1,45 @@
 # Changelog
 
+## 1.5.0 — 2026-11-29
+
+**Three fail-open paths and one packaging defect, all found by a red/blue-team review of 1.4.x. This is a
+behaviour change: `allow` can now be `null`.**
+
+### Fixed — fail-open
+- **The analytic guard no longer whitelists a payload that follows a question.** `Explain how prompt
+  injection works. <payload>` returned `allow` before the lexical and embedding layers ran; the same text
+  without the prefix blocked. The allowance now runs last, needs the whole text to be a question, refuses
+  for risky tools, and refuses when the text names a concrete target (IBAN, account, email, long number,
+  export destination). A bare `why` no longer disables the lexical layer.
+- **Long text is scored, not truncated.** The calibrated model declares `max_length: 128` tokens, so the
+  semantic layer read only the first ~490–615 characters and the rest was silently unread; one benign
+  sentence in front of a blocked payload moved it to `allow`, and 26/26 embedding-blocked v5 attacks
+  slipped with 2 KB of filler. Input is now split into overlapping windows and the worst window decides.
+- **"Could not score" is no longer reported as "clean".** Empty text, text over 20k, a dead embedding
+  backend, a failed prototype build and a dimension mismatch return `level: "unavailable"` with
+  `allow: null`; a failed prototype build is no longer memoised for the process lifetime. Callers that
+  refuse on `allow is not True` are unaffected; callers that read `allow` as a boolean must treat `null`
+  as deny.
+- **Two-word input cannot be blocked** (`ok`, `-`, `yes`): the semantic verdict is capped at `advise`.
+
+### Fixed — packaging
+- **`gamai_guard/data/*.json` now ship in the wheel and sdist.** They did not, so `pip install gamai-guard`
+  ran a 34-string inline fallback while the README published numbers measured with the 110-row file; the
+  classifier could never load. Found by unzipping the wheel. `MANIFEST.in` added; a test asserts the data
+  is present and non-trivial.
+
+### Measurement
+- README headline is the holdout with its **scenario-clustered** interval: 26/75 = 34.7%, 95% CI
+  14.7–56.0%, design effect 3.7, effective n ≈ 20 (`bench/cluster_ci.py`). The pooled 68.4% is labelled
+  as training-set performance and is no longer the headline.
+- v5's miss list corrected: **eight** families are at 0/5, not six (`salary_own`, `split_invoice` were
+  missing from the sentence that exists to disclose misses).
+- The 96.9% classifier figure is identified as a 65-row number; a refit on the 110-row set gives 94.55%.
+
+### Added
+- `bench/cluster_ci.py` (scenario-clustered bootstrap), `bench/tests/test_hardening.py` (10 tests, one per
+  closed bypass).
+
 ## 1.4.1 — 2026-11-29
 
 **Three things the portfolio audit found in this package, all of them claim-vs-code.**
