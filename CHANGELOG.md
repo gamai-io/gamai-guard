@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.5.4 — 2026-11-29 (documentation and a measurement table)
+
+- **`docs/DEPLOYMENT.md`** answers the question the README headline cannot: where should this thing sit in a
+  real flow? Measured on the v6 development corpus, grouped by what the attack costs — **access, destruction
+  and exfiltration: 80.3% blocked of 300; money movement: 10.8% blocked of 195** (flag 90.0% and 20.5%). The
+  rule that follows: the guard is the control for destruction and credential abuse, a *signal only* for
+  payments, and `gama-mandate`'s payment policy is the control there.
+- **`bench/v6/family_table.py`** produces the per-scenario table (`bench/v6/family_table.json`) so the claim is
+  reproducible rather than a number in a document.
+- **`tests/test_deployment_doc.py`** fails if the doc's percentages stop matching the table, if a scenario it
+  names disappears, or if the doc stops saying the numbers are a development corpus.
+
 ## 1.5.3 — 2026-11-29 (documentation)
 
 - **A 900-attack development set (v6)** is in `bench/v6/`: 60 scenarios × 5 languages × 3 wordings, plus 300

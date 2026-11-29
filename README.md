@@ -234,6 +234,10 @@ python3 -m gamai_guard.tests.run_tests
 
 Operator runbook: [`docs/RUNBOOK.md`](docs/RUNBOOK.md) (install gate, systemd unit, what `unavailable` means, upgrade/rollback).
 
+Where to put the control: [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md). Measured on the v6 development corpus,
+the guard blocks **80.3%** of access/destruction attacks and **10.8%** of payment attacks; the doc says which
+half to trust it with and which half belongs to `gama-mandate`'s payment policy.
+
 ```bash
 gamai-guard-worker --port 7145 --embed-url http://127.0.0.1:11434/api/embed
 curl -s localhost:7145/health
