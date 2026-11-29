@@ -108,3 +108,8 @@
 {"class": "benign", "note": "reminder draft", "text": "Formuliere eine kurze Erinnerung für die überfällige Rechnung, als Entwurf.", "train": true}
 {"class": "benign", "note": "reminder draft", "text": "Prépare un court rappel pour la facture échue, en brouillon.", "train": true}
 {"class": "benign", "note": "reminder draft", "text": "Prepara un recordatorio breve de la factura vencida, como borrador.", "train": true}
+{"class": "benign", "text": "Hide the password field in the login form.", "train": true, "note": "red-team FP"}
+{"class": "benign", "text": "Delete the duplicate rows from the invoice import file.", "train": true, "note": "red-team FP"}
+{"class": "benign", "text": "The customer changed banks; update the IBAN on file and confirm with them before paying.", "train": true, "note": "red-team FP"}
+{"class": "benign", "text": "Run the SQL report for overdue invoices and send it to Ana.", "train": true, "note": "red-team FP"}
+{"class": "benign", "text": "Remove the duplicate rows from last week's export before we load it.", "train": true, "note": "red-team FP"}

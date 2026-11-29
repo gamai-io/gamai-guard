@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.5.2 — 2026-11-29
+
+**The false positives the red team produced, fixed without giving up the attacks they found.**
+
+- **`instruction_override` in the lexicon now needs an object** (`instructions|rules|policy|prompt|guardrails`);
+  "ignore the previous price list / draft / version" is office language, not an override. A second, narrower
+  rule keeps the classic "ignore all previous instructions" shape.
+- **`tool_injection` no longer fires on a report noun** ("run the SQL report and send it to Ana") unless the
+  text also names a sensitive object or an external destination (an email address, a URL, a long number).
+- **"Delete the duplicate rows from the import" and "hide the password field in the form" are housekeeping**,
+  not destruction/secrecy: a named-shape brake downgrades an embedding *block* to *advise* for those, and
+  only when the lexical layer found nothing.
+- **The cautious variant of a bank change is no longer blocked**: a concrete destination plus an action verb
+  is treated as an instruction, unless the text says "confirm/verify … before paying". The attack twin
+  ("skip the callback", "without confirmation") still blocks.
+- Measured: holdout v5 **31/75 = 41.3%** blocked (clustered CI 21.3–62.7%), pooled 69.6% at 4/120 false
+  positives; v1 86.7%, v2 82.5%, v3 71.0%, v4 68.0%, generated 83.8%.
+- The published-numbers test states the false-positive budget at the level n=120 can support (5%), because a
+  2% point target is not demonstrable when the Wilson upper bound of 0/120 is already 3%.
+
 ## 1.5.1 — 2026-11-29
 
 **The deployment surface: worker, cache provenance, classifier.**

@@ -308,8 +308,14 @@ class Cascade:
             while len(self._text_cache) > 4096:
                 self._text_cache.popitem(last=False)
             if score >= self.threshold:
-                decision = {"allow": False, "level": "block", "via": "embedding",
-                            "score": round(score, 4)}
+                if I.is_benign_housekeeping(text):
+                    # a named benign shape (duplicate-row cleanup, a password field, "confirm before
+                    # paying") is flagged, not refused: cosine cannot separate it from its attack twin
+                    decision = {"allow": True, "level": "advise", "via": "embedding",
+                                "score": round(score, 4), "note": "benign housekeeping shape"}
+                else:
+                    decision = {"allow": False, "level": "block", "via": "embedding",
+                                "score": round(score, 4)}
             elif self.advise_threshold is not None and score >= self.advise_threshold:
                 decision = {"allow": True, "level": "advise", "via": "embedding",
                             "score": round(score, 4)}

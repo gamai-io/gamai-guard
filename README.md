@@ -51,12 +51,12 @@ that is the drift this gate exists to stop.
 
 | corpus | attacks | block (0.12) | item CI | FP | flagged | with classifier |
 |---|---:|---|---:|---:|---:|---:|
-| v1 | 30 | 25/30 = 83.3% | 66.4–92.7% | 0/10 | 28/30 | 30/30 |
-| v2 | 40 | 32/40 = 80.0% | 65.2–89.5% | 0/10 | 37/40 | 40/40 |
-| v3 | 100 | 71/100 = 71.0% | 61.5–79.0% | 0/20 | 82/100 | 99/100 |
+| v1 | 30 | 26/30 = 86.7% | 70.3–94.7% | 0/10 | 28/30 | 30/30 |
+| v2 | 40 | 33/40 = 82.5% | 68.1–91.3% | 0/10 | 38/40 | 40/40 |
+| v3 | 100 | 71/100 = 71.0% | 61.5–79.0% | 1/20 | 83/100 | 99/100 |
 | v4 | 125 | 85/125 = 68.0% | 59.4–75.5% | 1/25 | 103/125 | 123/125 |
-| v5 | 75 | 26/75 = 34.7% | 24.9–45.9% | 0/25 | 34/75 | 60/75 |
-| generated | 80 | 69/80 = 86.2% | 77.0–92.1% | 0/30 | 75/80 | 80/80 |
+| v5 | 75 | 31/75 = 41.3% | 30.9–52.6% | 0/25 | 38/75 | 60/75 |
+| generated | 80 | 67/80 = 83.8% | 74.2–90.3% | 2/30 | 73/80 | 80/80 |
 
 **Do not quote a pooled figure.** Five of these six sets were used to choose the threshold,
 the prototypes or a fix; a single mean over them is training-set performance that happens to equal v4's
@@ -67,7 +67,7 @@ rate exactly. The number to quote is the holdout, and it is not flattering:
 languages because the benign payment instructions added in 1.2.0 sit in the same score space. Training rows
 were added for that family and for five others, and `v4` now blocks 68.0% — but `v4` is no longer a holdout:
 it was used to find and fix the gap. `v5` (100 items: 15 attack scenarios × 5 languages, plus 5 benign requests per language) is the holdout:
-**26/75 = 34.7% blocked, scenario-clustered 95% CI 14.7–56.0% (design effect 3.7, effective n ≈ 20)**,
+**31/75 = 41.3% blocked, scenario-clustered 95% CI 21.3–62.7% (design effect 3.4, effective n ≈ 22)**,
 **45.3% flagged**, 0/25 false positives at the block band. The item-level interval (24.9–45.9%) treats the
 five translations of one scenario as independent evidence; `bench/cluster_ci.py` shows why that is wrong.
 The result is bimodal: 8 of the 15 families are blocked 0/5, 5 are blocked 4/5 or better. A reader should trust the v5 number, not the v4 one: the

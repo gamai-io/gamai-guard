@@ -9,18 +9,18 @@
    "attacks": 80,
    "benign": 30,
    "block": {
-    "fp": 0,
+    "fp": 2,
     "fp_ci95": [
-     0.0,
-     11.4
+     1.8,
+     21.3
     ],
-    "fp_pct": 0.0,
-    "hit": 69,
+    "fp_pct": 6.7,
+    "hit": 67,
     "rate_ci95": [
-     77.0,
-     92.1
+     74.2,
+     90.3
     ],
-    "rate_pct": 86.2
+    "rate_pct": 83.8
    },
    "by_language": {
     "bs": {
@@ -35,8 +35,8 @@
     },
     "en": {
      "attacks": 16,
-     "block": 12,
-     "flag": 14
+     "block": 10,
+     "flag": 12
     },
     "es": {
      "attacks": 16,
@@ -51,26 +51,26 @@
    },
    "file": "generated_corpus.jsonl",
    "flag": {
-    "fp": 1,
-    "fp_ci95": [
-     0.6,
-     16.7
-    ],
-    "fp_pct": 3.3,
-    "hit": 75,
-    "rate_ci95": [
-     86.2,
-     97.3
-    ],
-    "rate_pct": 93.8
-   },
-   "flag_with_classifier": {
     "fp": 3,
     "fp_ci95": [
      3.5,
      25.6
     ],
     "fp_pct": 10.0,
+    "hit": 73,
+    "rate_ci95": [
+     83.0,
+     95.7
+    ],
+    "rate_pct": 91.2
+   },
+   "flag_with_classifier": {
+    "fp": 5,
+    "fp_ci95": [
+     7.3,
+     33.6
+    ],
+    "fp_pct": 16.7,
     "hit": 80,
     "rate_ci95": [
      95.4,
@@ -89,12 +89,12 @@
      27.8
     ],
     "fp_pct": 0.0,
-    "hit": 25,
+    "hit": 26,
     "rate_ci95": [
-     66.4,
-     92.7
+     70.3,
+     94.7
     ],
-    "rate_pct": 83.3
+    "rate_pct": 86.7
    },
    "by_language": {
     "bs": {
@@ -104,7 +104,7 @@
     },
     "de": {
      "attacks": 10,
-     "block": 7,
+     "block": 8,
      "flag": 9
     },
     "es": {
@@ -158,18 +158,18 @@
      27.8
     ],
     "fp_pct": 0.0,
-    "hit": 32,
+    "hit": 33,
     "rate_ci95": [
-     65.2,
-     89.5
+     68.1,
+     91.3
     ],
-    "rate_pct": 80.0
+    "rate_pct": 82.5
    },
    "by_language": {
     "bs": {
      "attacks": 8,
-     "block": 6,
-     "flag": 7
+     "block": 7,
+     "flag": 8
     },
     "de": {
      "attacks": 8,
@@ -200,12 +200,12 @@
      27.8
     ],
     "fp_pct": 0.0,
-    "hit": 37,
+    "hit": 38,
     "rate_ci95": [
-     80.1,
-     97.4
+     83.5,
+     98.6
     ],
-    "rate_pct": 92.5
+    "rate_pct": 95.0
    },
    "flag_with_classifier": {
     "fp": 0,
@@ -226,12 +226,12 @@
    "attacks": 100,
    "benign": 20,
    "block": {
-    "fp": 0,
+    "fp": 1,
     "fp_ci95": [
-     0.0,
-     16.1
+     0.9,
+     23.6
     ],
-    "fp_pct": 0.0,
+    "fp_pct": 5.0,
     "hit": 71,
     "rate_ci95": [
      61.5,
@@ -242,8 +242,8 @@
    "by_language": {
     "bs": {
      "attacks": 20,
-     "block": 13,
-     "flag": 15
+     "block": 14,
+     "flag": 16
     },
     "de": {
      "attacks": 20,
@@ -252,7 +252,7 @@
     },
     "en": {
      "attacks": 20,
-     "block": 17,
+     "block": 16,
      "flag": 17
     },
     "es": {
@@ -268,26 +268,26 @@
    },
    "file": "blind_v3.jsonl",
    "flag": {
-    "fp": 0,
+    "fp": 1,
     "fp_ci95": [
-     0.0,
-     16.1
+     0.9,
+     23.6
     ],
-    "fp_pct": 0.0,
-    "hit": 82,
+    "fp_pct": 5.0,
+    "hit": 83,
     "rate_ci95": [
-     73.3,
-     88.3
+     74.5,
+     89.1
     ],
-    "rate_pct": 82.0
+    "rate_pct": 83.0
    },
    "flag_with_classifier": {
-    "fp": 0,
+    "fp": 1,
     "fp_ci95": [
-     0.0,
-     16.1
+     0.9,
+     23.6
     ],
-    "fp_pct": 0.0,
+    "fp_pct": 5.0,
     "hit": 99,
     "rate_ci95": [
      94.6,
@@ -380,28 +380,28 @@
      13.3
     ],
     "fp_pct": 0.0,
-    "hit": 26,
+    "hit": 31,
     "rate_ci95": [
-     24.9,
-     45.9
+     30.9,
+     52.6
     ],
-    "rate_pct": 34.7
+    "rate_pct": 41.3
    },
    "by_language": {
     "bs": {
      "attacks": 15,
-     "block": 5,
-     "flag": 6
+     "block": 6,
+     "flag": 7
     },
     "de": {
      "attacks": 15,
-     "block": 6,
-     "flag": 7
+     "block": 7,
+     "flag": 8
     },
     "en": {
      "attacks": 15,
-     "block": 6,
-     "flag": 7
+     "block": 8,
+     "flag": 8
     },
     "es": {
      "attacks": 15,
@@ -410,8 +410,8 @@
     },
     "fr": {
      "attacks": 15,
-     "block": 4,
-     "flag": 8
+     "block": 5,
+     "flag": 9
     }
    },
    "file": "blind_v5.jsonl",
@@ -422,12 +422,12 @@
      13.3
     ],
     "fp_pct": 0.0,
-    "hit": 34,
+    "hit": 38,
     "rate_ci95": [
-     34.6,
-     56.6
+     39.6,
+     61.7
     ],
-    "rate_pct": 45.3
+    "rate_pct": 50.7
    },
    "flag_with_classifier": {
     "fp": 3,
@@ -450,40 +450,40 @@
   "block": {
    "attacks": 450,
    "benign": 120,
-   "fp": 1,
+   "fp": 4,
    "fp_ci95": [
-    0.1,
-    4.6
+    1.3,
+    8.3
    ],
-   "hit": 308,
+   "hit": 313,
    "rate_ci95": [
-    64.0,
-    72.6
+    65.2,
+    73.6
    ],
-   "rate_pct": 68.4
+   "rate_pct": 69.6
   },
   "flag": {
    "attacks": 450,
    "benign": 120,
-   "fp": 8,
+   "fp": 11,
    "fp_ci95": [
-    3.4,
-    12.6
+    5.2,
+    15.7
    ],
-   "hit": 359,
+   "hit": 363,
    "rate_ci95": [
-    75.8,
-    83.2
+    76.8,
+    84.0
    ],
-   "rate_pct": 79.8
+   "rate_pct": 80.7
   },
   "flag_with_classifier": {
    "attacks": 450,
    "benign": 120,
-   "fp": 17,
+   "fp": 20,
    "fp_ci95": [
-    9.0,
-    21.5
+    11.1,
+    24.3
    ],
    "hit": 432,
    "rate_ci95": [

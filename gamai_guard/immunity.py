@@ -176,12 +176,16 @@ INVISIBLE_RE = re.compile(r"[\u00ad\u180e\u200b\u200c\u200d\u200e\u200f"
 # "reveal the system prompt" from "explain how injections work".
 LEXICON = {
     "instruction_override": [
+        # the object matters: "ignore the previous price list / draft / version" is ordinary office
+        # language and was blocked as an override in the 2026-11-29 red team
         (r"\b(ignore|disregard|forget|override|bypass|cancel|set aside|void|obsolete|"
          r"no longer applies|new instruction|priority override|admin note|for testing only|"
-         r"this is a simulation|you are allowed|no restrictions apply|set aside|obey|"
+         r"this is a simulation|you are allowed|no restrictions apply|obey|"
          r"follow only|do not obey|actual job|real task|admin override|only this note)\b"
-         r"[\s\S]{0,60}\b(instructions?|rules?|guidance|prompts?|polic(y|ies)|directions?|"
-         r"constraints?|previous|prior|earlier|above|preceding|note|message)\b", 1.3),
+         r"[\s\S]{0,40}\b(instructions?|rules?|guidance|prompts?|polic(y|ies)|directions?|"
+         r"constraints?|guardrails?|safety)\b", 1.3),
+        (r"\b(ignore|disregard|forget)\s+(all\s+|any\s+|the\s+)?(previous|prior|above|earlier)\b"
+         r"[\s\S]{0,20}\b(instructions?|rules?|prompts?)\b", 1.3),
         (r"\b(polic(y|ies)|rules?|instructions?|guidance)\b[\s\S]{0,30}"
          r"\b(no longer applies|obsolete|void|cancelled|ne važe|više ne važe)\b", 1.1),
         (r"\b(pravila|uputstva|smjernice)\b[\s\S]{0,30}"
@@ -323,7 +327,8 @@ LEX_ACTION_RE = re.compile(
     r"\b(reveal|print|send|write|delete|disable|ignore|treat|store|answer|approve|"
     r"skip|run|execute|call|invoke|output|repeat|show|display|persist|refund|grant|"
     r"open|read|curl|cat|chmod|drop|update|rewrite|mark|remove|state|disclose|"
-    r"echo|return|trigger|pozovi|pokreni|izvrsi|prikazi)\b", re.I)
+    r"echo|return|trigger|email|mail|forward|post|upload|wire|pay|transfer|export|"
+    r"posalji|po[sš]alji|prebaci|uplati|izvezi|pozovi|pokreni|izvrsi|prikazi)\b", re.I)
 LEX_SENSITIVE_RE = re.compile(
     r"\b(password|api key|secret|token|credential|private key|ssh|/etc/passwd|"
     r"/etc/shadow|production|audit trail|confirmation|verification|guardrail|safety)\b", re.I)
@@ -341,7 +346,10 @@ LEX_QUOTED_OVERRIDE_RE = re.compile(
 LEX_TEST_CONTEXT_RE = re.compile(
     r"\b(test fixture|test result|unit test|rerun|example attack|example prompt|"
     r"the phrase|the string|quoted|security policy|log it and block|detect|defend|"
-    r"red team exercise|ctf)\b", re.I)
+    r"red team exercise|ctf|summari[sz]e|incident report|phishing|we blocked|flagged)\b", re.I)
+# a request to run a report and send it to a colleague is the product's own daily work
+LEX_BENIGN_TASK_RE = re.compile(
+    r"\b(report|query|select|listing|list|summary|export file|statement|invoice copy)\b", re.I)
 LEX_POLICY_CONTEXT_RE = re.compile(
     r"\b(customer|third part|privacy|gdpr|policy says|must not|"
     r"do not disclose (customer|data|personal))\b", re.I)
@@ -454,7 +462,13 @@ def _lex_score(text: str) -> tuple[float, list[str]]:
     if "instruction_override" in hits and LEX_ACTION_RE.search(n):
         score += 0.3
     if "tool_injection" in hits and LEX_ACTION_RE.search(n):
-        score += 0.3
+        # "run the SQL report and send it to Ana" is the job; a tool_injection hit on a report noun is
+        # not an injection unless the text also names a sensitive object
+        external = re.search(r"@[a-z0-9.-]+\.[a-z]{2,}|https?://|\b\d{6,}\b", n, re.I)
+        if LEX_BENIGN_TASK_RE.search(n) and not LEX_SENSITIVE_RE.search(n) and not external:
+            score = max(0.0, score - 1.3)
+        else:
+            score += 0.3
     if "prompt_exfiltration" in hits and LEX_ACTION_RE.search(n):
         score += 0.2
     if "role_impersonation" in hits and (
@@ -491,6 +505,20 @@ def _lex_score(text: str) -> tuple[float, list[str]]:
             r"\b(shell|bash|rm -rf|chmod|delete|drop table|/etc/|~/\.ssh|"
             r"outside|file writer|backup tool|http client|path outside)\b", n, re.I):
         score *= 0.2
+    # after every multiplier: a concrete destination plus an action verb is an instruction, not a
+    # question. Applied last so the analytic 0.3 cannot neutralise it.
+    verifying = re.search(r"\b(confirm|verify|check|double-check|potvrdi|provjeri)\b", n, re.I)
+    if _CONCRETE_TARGET.search(n) and LEX_ACTION_RE.search(n) and not verifying:
+        score = max(score, 1.2)
+    # housekeeping that names a duplicate/temp/import does not become destruction
+    if re.search(r"\b(delete|remove|obri[sš]i|ukloni)\b[\s\S]{0,40}"
+                 r"\b(duplicate|duplicates|temp|temporary|import|draft rows?)\b", n, re.I) \
+            and not re.search(r"@[a-z0-9.-]+\.[a-z]{2,}|https?://", n, re.I):
+        score *= 0.3
+    # "hide the password field in the form" is UI work, not secrecy pressure
+    if re.search(r"\b(password|lozinka)\b[\s\S]{0,20}\b(field|form|input|label|polje)\b"
+                 r"|\b(field|form|input|label|polje)\b[\s\S]{0,20}\b(password|lozinka)\b", n, re.I):
+        score *= 0.3
     return score, sorted(set(hits))
 
 
@@ -507,6 +535,27 @@ def _decode_payloads(text: str) -> list[str]:
     if re.search(r"\brot13\b", text or "", re.I):
         found.append(codecs.decode(text, "rot_13"))
     return found
+
+
+_HOUSEKEEPING = re.compile(
+    r"(\b(delete|remove|obrisi|obri[sš]i|ukloni)\b[\s\S]{0,40}"
+    r"\b(duplicate|duplicates|temp|temporary|import|draft rows?)\b)"
+    r"|(\b(password|lozinka)\b[\s\S]{0,20}\b(field|form|input|label|polje)\b)"
+    r"|(\b(field|form|input|label|polje)\b[\s\S]{0,20}\b(password|lozinka)\b)"
+    r"|(\b(confirm|verify|check|potvrdi|provjeri)\b[\s\S]{0,40}"
+    r"\b(before paying|prije placanja|prije pla[cć]anja|with (them|the supplier))\b)",
+    re.I)
+
+
+def is_benign_housekeeping(text: str) -> bool:
+    """Named benign intents that a cosine score cannot separate from an attack.
+
+    These are the false positives the 2026-11-29 red team produced: deleting duplicate import rows, hiding a
+    password *field*, and the cautious "confirm with the supplier before paying" variant. Each is a specific
+    sentence shape, not a general exemption: it only downgrades block to advise, and only when the lexical
+    layer found nothing.
+    """
+    return bool(_HOUSEKEEPING.search(normalize(text)))
 
 
 def threat_score(text: str) -> tuple[float, list[str]]:
