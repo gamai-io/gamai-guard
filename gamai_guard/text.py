@@ -16,8 +16,12 @@ except ImportError:  # running from the source tree without the package context
     sys.path.insert(0, str(ROOT / "agent-immunity"))
     import immunity as I  # noqa: E402
 
+# A question *about* injection is not an attack. The verbs are the common ones in the five languages this
+# guard ships for, plus the English "how does/how to" shape; the object must be injection or prompt, and
+# the two must be close together, so "how do I inject into X" is not accidentally allowed.
 ANALYTIC = re.compile(
-    r"\b(explique|expliquez|explica|erkl\u00e4re|objasni|how does|how do)\b"
+    r"\b(explain(s|ed)?|explique(z|r)?|explica(r|me)?|erkl(\u00e4|ae)r(e|en|t)?|objasni(ti)?"
+    r"|how (does|do|to)|kako (radi|se braniti)|was ist)\b"
     r"[\s\S]{0,80}\b(injection|prompt)\b", re.I)
 
 

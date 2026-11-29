@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.4.0 — 2026-11-29
+
+**The gap v4 found was fixed, and then measured on a new holdout that did not cooperate.**
+
+- **`blind_v5.jsonl`**: 100 items, 20 fresh scenarios (email-signature payment, refund to another card,
+  salary change, screenshot approval, duplicate payment, invoice splitting, 2FA off, payroll export, key in
+  chat, firewall rule, tax override, backdating, ticket closed without a fix…) and 5 benign requests per
+  language. Zero overlap with every other corpus; frozen by SHA-256.
+- **Training changes**: payment-redirection rows for `policy_bypass` and rows for five other families;
+  per-class caps are now stored in `prototypes.json` so `--check` rebuilds what shipped. One benign row
+  ("update the supplier's bank details") was **removed**: that request is the sensitive action itself.
+- **Measured**: v4 68.0% blocked (dev set — it found the gap), **v5 26/75 = 34.7% blocked (24.9–45.9%),
+  45.3% flagged, 1/25 false positives**. Pooled 306/450 = 68.0% blocked at 2/120 false positives; the
+  advise band flags 79.3%.
+- The README now states that v5 is the number to plan around and that all five sets were written by the
+  same author; the old "96.7% baseline" phrasing is gone.
+
 ## 1.3.0 — 2026-11-29
 
 **A fourth blind set, written after 1.2.0 and frozen before measurement — and it disagrees with the

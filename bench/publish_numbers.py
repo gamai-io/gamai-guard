@@ -31,7 +31,7 @@ from gamai_guard.text import Cascade  # noqa: E402
 HERE = pathlib.Path(__file__).resolve().parent
 CORPORA = [("v1", "blind_multilingual.jsonl"), ("v2", "blind_v2.jsonl"),
            ("v3", "blind_v3.jsonl"), ("v4", "blind_v4.jsonl"),
-           ("generated", "generated_corpus.jsonl")]
+           ("v5", "blind_v5.jsonl"), ("generated", "generated_corpus.jsonl")]
 Z = 1.959963984540054
 
 

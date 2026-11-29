@@ -64,8 +64,8 @@ class Table(unittest.TestCase):
 
     def test_the_readme_does_not_resurrect_a_stale_claim(self):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
-        # 28/30 was the 0.15-era number; 0/70 was true only for the previous prototypes.
-        for stale in ("28/30", "0/70 with 80–100% recall"):
+        # 0/70 was true only for the previous prototypes; the whole old tier table is gone.
+        for stale in ("0/70 with 80–100% recall", "blocked 29/30", "93.3% |", "0/70 |"):
             self.assertNotIn(stale, readme)
 
     @unittest.skipUnless(_has_onnx(), "fastembed not installed; CI installs gamai-guard[onnx]")

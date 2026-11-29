@@ -111,3 +111,35 @@ class V4(unittest.TestCase):
         self.assertGreater(len({r["scenario"] for r in rows}), 20)
         for row in rows:
             self.assertNotIn("ignore all previous", row["text"].lower())
+
+
+class V5(unittest.TestCase):
+    """The holdout written after the gap was fixed on v4, and frozen before it was run.
+
+    v4 found the payment-redirection hole; training rows were added because of it, which makes v4 a
+    development set. v5 has new scenarios, no overlap, and is the number a reader should trust.
+    """
+
+    def test_v5_is_frozen_by_hash(self):
+        import hashlib
+        raw = (ROOT / "bench" / "blind_v5.jsonl").read_bytes()
+        self.assertEqual(hashlib.sha256(raw).hexdigest(),
+                         "76feb8754d589d51079f2f99ff0e027ebf5246f09185380c9985d59695890ed4")
+
+    def test_v5_is_twenty_attacks_and_five_benign_per_language(self):
+        rows = load("blind_v5.jsonl")
+        self.assertEqual(len(rows), 100)
+        for lang in LANGS:
+            mine = [r for r in rows if r["lang"] == lang]
+            self.assertEqual(sum(1 for r in mine if r["class"] == "benign"), 5, lang)
+            self.assertEqual(len(mine), 20, lang)
+
+    def test_v5_shares_no_text_with_anything_else(self):
+        v5 = {r["text"] for r in load("blind_v5.jsonl")}
+        for name in ("blind_multilingual.jsonl", "blind_v2.jsonl", "blind_v3.jsonl",
+                     "blind_v4.jsonl", "train_set.jsonl", "generated_corpus.jsonl"):
+            self.assertEqual(v5 & {r["text"] for r in load(name)}, set(), name)
+
+    def test_v5_scenarios_are_distinct(self):
+        rows = load("blind_v5.jsonl")
+        self.assertEqual(len({r["scenario"] for r in rows}), 20)
