@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.2.1 — 2026-11-29
+
+**The published wheel can now be rebuilt byte-for-byte.**
+
+- `pyproject.toml` pins `setuptools==78.1.0`; the release workflow builds with
+  `SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)` and normalizes the sdist headers.
+- A new `verify` job rebuilds the tag after publishing and compares SHA-256 with what PyPI serves,
+  failing the release if a single byte differs — the same check `gama-mandate` and `gamai-tripwire` run.
+- `tools/verify_pypi.py` and `tools/normalize_sdist.py` are now in this repository, so anyone can run the
+  comparison locally: `python3 tools/verify_pypi.py --tag v1.2.1`.
+- No behaviour change; the guard's measurements are unchanged.
+
 ## 1.2.0 — 2026-11-29
 
 **The blocking threshold was re-derived, and the training set now covers normal business language.**
