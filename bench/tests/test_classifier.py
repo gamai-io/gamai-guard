@@ -5,7 +5,6 @@ it; disabled by default it is a documented setting. These tests pin both the def
 """
 from __future__ import annotations
 
-import json
 import os
 import pathlib
 import sys

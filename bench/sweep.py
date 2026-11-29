@@ -17,9 +17,10 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from calibrate import wilson  # noqa: E402
+
 from gamai_guard import embed  # noqa: E402
 from gamai_guard.text import Cascade  # noqa: E402
-from calibrate import wilson  # noqa: E402
 
 HERE = pathlib.Path(__file__).resolve().parent
 THRESHOLDS = [0.05, 0.08, 0.10, 0.12, 0.15, 0.18, 0.20, 0.25, 0.30, 0.35]

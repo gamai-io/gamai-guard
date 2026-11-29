@@ -6,10 +6,8 @@ explicit choice, and the ONNX path runs in-process.
 """
 from __future__ import annotations
 
-import json
 import pathlib
 import sys
-import tempfile
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]

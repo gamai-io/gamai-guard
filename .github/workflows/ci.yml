@@ -15,6 +15,10 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - name: Install
         run: python -m pip install -e '.[onnx]' 
+      - name: Lint (errors, unused imports)
+        run: |
+          python -m pip install --disable-pip-version-check ruff
+          ruff check --select E9,F,I .
       - name: Unit tests
         run: python -m gamai_guard.tests.run_tests
       - name: Regression + hardening tests

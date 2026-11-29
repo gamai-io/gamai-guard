@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import sys
 
 from .cbr import Proposal, evaluate
 from .client import GuardClient

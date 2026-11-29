@@ -27,10 +27,8 @@ import re
 import sqlite3
 import stat
 import sys
-import time
 import unicodedata
 from datetime import datetime, timedelta, timezone
-from typing import Any
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_STATE_DIR = os.path.join(os.path.expanduser("~"), ".local", "state", "gamai-guard")
