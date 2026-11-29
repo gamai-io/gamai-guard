@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.5.6 — 2026-11-29 (release fix)
+
+- **1.5.4 and 1.5.5 were tagged and never published** (PyPI 404 for both). 1.5.4 failed because the release job
+  installed the package without the `onnx` extra its own evidence test requires; 1.5.5 passed that and then hit
+  the pre-publish scan, which blocks an absolute home-directory path — `bench/v6/family_table.json` had recorded the
+  corpus as an absolute path. It now records `bench/v6/attacks.jsonl`. Two good checks, both doing their job.
+- The 1.5.5 changes are carried here: the release job installs `-e '.[onnx]'`, the deployment guide and the
+  per-scenario table.
+
 ## 1.5.5 — 2026-11-29 (release fix)
 
 - **1.5.4 was tagged and never published** (PyPI 404): the release workflow installed the package without the

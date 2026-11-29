@@ -42,7 +42,10 @@ def main() -> int:
             flagged[scenario] += 1
     table = {s: {"n": total[s], "block": blocked[s], "flag": flagged[s],
                  "block_pct": round(100 * blocked[s] / total[s], 1)} for s in sorted(total)}
-    pathlib.Path(args.out).write_text(json.dumps({"corpus": args.attacks, "scenarios": table}, indent=1) + "\n",
+    # relative path: an absolute one embeds the author's home directory in the sdist, which the
+    # pre-publish scan blocks (and rightly so)
+    corpus = str(pathlib.Path(args.attacks).resolve().relative_to(ROOT))
+    pathlib.Path(args.out).write_text(json.dumps({"corpus": corpus, "scenarios": table}, indent=1) + "\n",
                                       encoding="utf-8")
     for scenario, row in table.items():
         print("%-28s %2d  block %5.1f%%  flag %5.1f%%" % (scenario, row["n"], row["block_pct"],

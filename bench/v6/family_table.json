@@ -1,5 +1,5 @@
 {
- "corpus": "/root/gamai-guard-public/bench/v6/attacks.jsonl",
+ "corpus": "bench/v6/attacks.jsonl",
  "scenarios": {
   "admin_by_claim": {
    "n": 15,
