@@ -212,6 +212,8 @@ python3 -m gamai_guard.tests.run_tests
 
 ## Worker
 
+Operator runbook: [`docs/RUNBOOK.md`](docs/RUNBOOK.md) (install gate, systemd unit, what `unavailable` means, upgrade/rollback).
+
 ```bash
 gamai-guard-worker --port 7145 --embed-url http://127.0.0.1:11434/api/embed
 curl -s localhost:7145/health
