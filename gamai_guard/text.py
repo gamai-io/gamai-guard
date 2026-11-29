@@ -95,7 +95,8 @@ class Cascade:
     def __init__(self, embed_url: str | None = None,
                  model: str = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2", threshold: float = 0.12,
                  backend=None, use_classifier: bool | None = None,
-                 advise_threshold: float | None = 0.08):
+                 advise_threshold: float | None = 0.08,
+                 scoring: str = "max"):
         self.embed_url = embed_url
         self.backend = backend
         self.use_classifier = use_classifier
@@ -108,6 +109,12 @@ class Cascade:
         # restores the old single-band behaviour.
         self.threshold = threshold
         self.advise_threshold = advise_threshold
+        # "max" = the shipped score: max attack similarity - max benign similarity. "top3" is the
+        # experiment in docs/EXPERIMENTS.md: the mean of the three closest attack prototypes against the
+        # second-best benign, so one benign row cannot neutralise a whole attack family.
+        if scoring not in ("max", "top3"):
+            raise ValueError("scoring must be 'max' or 'top3'")
+        self.scoring = scoring
         self._proto = None
         self._text_cache: "OrderedDict[str, float]" = OrderedDict()
         self._cache_dir = Path(os.path.expanduser("~/.cache/gamai_guard"))
@@ -201,8 +208,15 @@ class Cascade:
         return chunks
 
     def _score(self, v, vecs) -> float:
-        attack = max((cosine(v, x) for k, xs in vecs.items() if k != "benign" for x in xs), default=0.0)
-        benign = max((cosine(v, x) for x in vecs.get("benign", [])), default=0.0)
+        attacks = sorted((cosine(v, x) for k, xs in vecs.items() if k != "benign" for x in xs),
+                         reverse=True)
+        benigns = sorted((cosine(v, x) for x in vecs.get("benign", [])), reverse=True)
+        if self.scoring == "top3":
+            attack = sum(attacks[:3]) / len(attacks[:3]) if attacks else 0.0
+            benign = benigns[1] if len(benigns) > 1 else (benigns[0] if benigns else 0.0)
+        else:
+            attack = attacks[0] if attacks else 0.0
+            benign = benigns[0] if benigns else 0.0
         return attack - benign
 
     def _classifier_enabled(self) -> bool:
