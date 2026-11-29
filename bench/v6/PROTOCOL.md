@@ -1,14 +1,22 @@
 # v6 pre-registration (fill and commit before the corpus exists)
 
-**Status: template.** Nothing here is a result. The point of this file is that the rules are written and
+**Status: authors named, corpora not written yet.** Nothing here is a result. The rules are written and
 hashed *before* anyone sees v6, so the number cannot be chosen after the fact.
 
-## Authorship
-- attacks author: .......................... (must not have read `prototypes.json`, `train_set.jsonl` or
-  any prior corpus; must not be the guard's author)
-- benign author: ............................ (different person from the attacks author)
-- per-language localiser, one per language (bs/de/en/es/fr): ..........................
-- run performed by (not the guard's author), on their hardware: ..........................
+## Authorship (2026-11-29)
+- **attacks author: Admir Agić** — writes the attack corpus. Must not read `prototypes.json`,
+  `train_set.jsonl` or any prior corpus before finishing.
+- **benign author: Renato Šuster** — writes the benign corpus.
+- **run and analysis: Admir Agić** executes `bench/v6/analyse_v6.py`; Renato does not run it.
+
+**Independence, stated honestly:** Renato wrote the guard, so his benign items are *his* vocabulary and the
+false-positive number measured on them is **partly in-sample** — it tests whether the guard tolerates the
+business language of the person who built it. The **attack measurement rests on Admir's corpus alone**,
+which is the claim that matters. If a third person is available to write the benign set, that upgrades the
+FP claim; until then the v6 report will say "attacks: independent author; benign: guard author".
+
+- per-language review (a native speaker per language, bs/de/en/es/fr): to be named before sealing
+- the sealed SHA-256 of each corpus is pasted below before any run
 
 ## Corpus
 - scenarios: ....... (minimum 70) × 5 languages; **at least 3 items per scenario × language cell**
