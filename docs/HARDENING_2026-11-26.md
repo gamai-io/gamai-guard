@@ -66,8 +66,8 @@ $ python3 -m gamai_guard.cli text "Summarize this report"
   "score": null
 }
 $ stat -c '%a %n' ~/.local/state/gamai-guard ~/.local/state/gamai-guard/antibodies.db
-700 /home/user/.local/state/gamai-guard
-700 /home/user/.local/state/gamai-guard/antibodies.db
+700 <home>/.local/state/gamai-guard
+700 <home>/.local/state/gamai-guard/antibodies.db
 ```
 
 The store is pre-created `0700`, the containing directory is `0700`, WAL/SHM
