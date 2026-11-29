@@ -68,8 +68,14 @@ class Table(unittest.TestCase):
         for stale in ("0/70 with 80–100% recall", "blocked 29/30", "93.3% |", "0/70 |"):
             self.assertNotIn(stale, readme)
 
-    @unittest.skipUnless(_has_onnx(), "fastembed not installed; CI installs gamai-guard[onnx]")
+    # A claim gate that disappears when an optional dependency is missing is not a gate. Without
+    # fastembed this fails with a message that says how to install it, instead of skipping silently.
+    def _require_onnx(self):
+        if not _has_onnx():
+            self.fail("fastembed is not installed: `pip install 'gamai-guard[onnx]'` - the published "
+                      "numbers cannot be checked without it")
     def test_recomputation_matches_the_file(self):
+        self._require_onnx()
         import subprocess
         import sys
         done = subprocess.run([sys.executable, str(ROOT / "bench" / "publish_numbers.py"), "--check"],

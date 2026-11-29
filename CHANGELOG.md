@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.4.1 — 2026-11-29
+
+**Three things the portfolio audit found in this package, all of them claim-vs-code.**
+
+- **`Cascade` defaulted to `nomic-embed-text-v2-moe`** while the thresholds `0.12`/`0.08` were calibrated
+  against MiniLM. Anyone using `embed_url` scored in a different embedding space with cut-offs that do not
+  belong there. The default is now the calibrated model.
+- **The one test that re-embeds and re-derives the published table skipped silently** when `fastembed` was
+  absent, so the claim gate disappeared exactly where it mattered. It now fails with the install line.
+- **The README described v5 as "20 fresh scenarios and 5 benign per language"**; the shipped file has 15
+  attacks and 5 benign per language. Corrected, and a new test asserts the corpus composition equals the
+  sentence.
+
 ## 1.4.0 — 2026-11-29
 
 **The gap v4 found was fixed, and then measured on a new holdout that did not cooperate.**

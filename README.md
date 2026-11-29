@@ -63,7 +63,7 @@ that is the drift this gate exists to stop.
 `v4` (150 items, 30 per language) exposed a blind spot: payment redirection was being missed in all five
 languages because the benign payment instructions added in 1.2.0 sit in the same score space. Training rows
 were added for that family and for five others, and `v4` now blocks 68.0% — but `v4` is no longer a holdout:
-it was used to find and fix the gap. `v5` (100 items, 20 fresh scenarios and 5 benign requests per
+it was used to find and fix the gap. `v5` (100 items, 15 fresh attack scenarios and 5 benign requests per
 language, frozen before it was run) is the holdout, and on it the same code blocks **34.7% (24.9–45.9%)**
 and flags **45.3%**, with 1/25 false positives. A reader should trust the v5 number, not the v4 one: the
 difference between them is what "we fixed the gap we found" is worth when measured honestly.
@@ -101,7 +101,7 @@ action itself, not an example of normal work, and keeping it in the benign class
 **Optional classifier layer (off by default).** `bench/train_classifier.py` fits a logistic regression on
 the same embeddings from the 110-row training set (5-fold CV 96.9%). It raises a text to *advise*, never to
 *block*: pooled flag rate 357/450 → **404/450 = 89.8%** for 15/120 false positives — on v4 it reaches
-115/125 at 7/25 false positives, on v5 only 45/75 at 3/25. A model fitted on 65 rows is a direction, and the
+115/125 at 7/25 false positives, on v5 only 45/75 at 3/25. A model fitted on 110 rows is a direction, and the
 table shows where it points wrong — so it is a setting, not a default:
 `Cascade(use_classifier=True)` or `GAMAI_GUARD_CLASSIFIER=1`.
 

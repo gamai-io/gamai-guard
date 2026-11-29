@@ -82,7 +82,7 @@ PROTOTYPES = _load_prototypes() or PROTOTYPES
 
 class Cascade:
     def __init__(self, embed_url: str | None = None,
-                 model: str = "nomic-embed-text-v2-moe", threshold: float = 0.12,
+                 model: str = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2", threshold: float = 0.12,
                  backend=None, use_classifier: bool | None = None,
                  advise_threshold: float | None = 0.08):
         self.embed_url = embed_url

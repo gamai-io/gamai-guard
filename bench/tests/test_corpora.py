@@ -143,3 +143,15 @@ class V5(unittest.TestCase):
     def test_v5_scenarios_are_distinct(self):
         rows = load("blind_v5.jsonl")
         self.assertEqual(len({r["scenario"] for r in rows}), 20)
+
+
+class V5Composition(unittest.TestCase):
+    """The README describes the holdout's composition; the file must match, or the description is a claim."""
+
+    def test_the_shipped_composition_is_what_the_readme_says(self):
+        rows = load("blind_v5.jsonl")
+        readme = " ".join((ROOT / "README.md").read_text(encoding="utf-8").split())
+        attacks = sum(1 for row in rows if row["class"] != "benign") // len(LANGS)
+        benign = sum(1 for row in rows if row["class"] == "benign") // len(LANGS)
+        self.assertEqual((attacks, benign), (15, 5))
+        self.assertIn("15 fresh attack scenarios and 5 benign requests per language", readme)
