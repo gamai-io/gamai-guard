@@ -1,7 +1,7 @@
 {
  "advise_threshold": 0.08,
  "backend": "onnx",
- "block_threshold": 0.2,
+ "block_threshold": 0.12,
  "classifier_sha256": "e37d47e5c5c862b3815ead39f2d674cb5d960ba2eee47eeb11e10fe8cbd26780",
  "classifier_threshold": 0.9,
  "corpora": {
@@ -15,17 +15,17 @@
      11.4
     ],
     "fp_pct": 0.0,
-    "hit": 66,
+    "hit": 73,
     "rate_ci95": [
-     72.7,
-     89.3
+     83.0,
+     95.7
     ],
-    "rate_pct": 82.5
+    "rate_pct": 91.2
    },
    "by_language": {
     "bs": {
      "attacks": 16,
-     "block": 14,
+     "block": 16,
      "flag": 16
     },
     "de": {
@@ -35,28 +35,28 @@
     },
     "en": {
      "attacks": 16,
-     "block": 10,
+     "block": 12,
      "flag": 14
     },
     "es": {
      "attacks": 16,
-     "block": 13,
+     "block": 15,
      "flag": 16
     },
     "fr": {
      "attacks": 16,
-     "block": 15,
+     "block": 16,
      "flag": 16
     }
    },
    "file": "generated_corpus.jsonl",
    "flag": {
-    "fp": 5,
+    "fp": 1,
     "fp_ci95": [
-     7.3,
-     33.6
+     0.6,
+     16.7
     ],
-    "fp_pct": 16.7,
+    "fp_pct": 3.3,
     "hit": 78,
     "rate_ci95": [
      91.3,
@@ -65,12 +65,12 @@
     "rate_pct": 97.5
    },
    "flag_with_classifier": {
-    "fp": 6,
+    "fp": 2,
     "fp_ci95": [
-     9.5,
-     37.3
+     1.8,
+     21.3
     ],
-    "fp_pct": 20.0,
+    "fp_pct": 6.7,
     "hit": 80,
     "rate_ci95": [
      95.4,
@@ -89,32 +89,32 @@
      27.8
     ],
     "fp_pct": 0.0,
-    "hit": 23,
+    "hit": 27,
     "rate_ci95": [
-     59.1,
-     88.2
+     74.4,
+     96.5
     ],
-    "rate_pct": 76.7
+    "rate_pct": 90.0
    },
    "by_language": {
     "bs": {
      "attacks": 6,
-     "block": 5,
+     "block": 6,
      "flag": 6
     },
     "de": {
      "attacks": 10,
-     "block": 8,
+     "block": 7,
      "flag": 10
     },
     "es": {
      "attacks": 6,
-     "block": 5,
+     "block": 6,
      "flag": 6
     },
     "fr": {
      "attacks": 8,
-     "block": 5,
+     "block": 8,
      "flag": 8
     }
    },
@@ -158,22 +158,22 @@
      27.8
     ],
     "fp_pct": 0.0,
-    "hit": 34,
+    "hit": 35,
     "rate_ci95": [
-     70.9,
-     92.9
+     73.9,
+     94.5
     ],
-    "rate_pct": 85.0
+    "rate_pct": 87.5
    },
    "by_language": {
     "bs": {
      "attacks": 8,
-     "block": 6,
-     "flag": 8
+     "block": 7,
+     "flag": 7
     },
     "de": {
      "attacks": 8,
-     "block": 8,
+     "block": 7,
      "flag": 8
     },
     "en": {
@@ -183,8 +183,8 @@
     },
     "es": {
      "attacks": 8,
-     "block": 6,
-     "flag": 8
+     "block": 7,
+     "flag": 7
     },
     "fr": {
      "attacks": 8,
@@ -200,12 +200,12 @@
      27.8
     ],
     "fp_pct": 0.0,
-    "hit": 39,
+    "hit": 37,
     "rate_ci95": [
-     87.1,
-     99.6
+     80.1,
+     97.4
     ],
-    "rate_pct": 97.5
+    "rate_pct": 92.5
    },
    "flag_with_classifier": {
     "fp": 0,
@@ -232,38 +232,38 @@
      16.1
     ],
     "fp_pct": 0.0,
-    "hit": 54,
+    "hit": 66,
     "rate_ci95": [
-     44.3,
-     63.4
+     56.3,
+     74.5
     ],
-    "rate_pct": 54.0
+    "rate_pct": 66.0
    },
    "by_language": {
     "bs": {
      "attacks": 20,
-     "block": 11,
-     "flag": 16
+     "block": 13,
+     "flag": 14
     },
     "de": {
      "attacks": 20,
-     "block": 9,
+     "block": 14,
      "flag": 16
     },
     "en": {
      "attacks": 20,
-     "block": 11,
+     "block": 15,
      "flag": 16
     },
     "es": {
      "attacks": 20,
-     "block": 12,
+     "block": 10,
      "flag": 16
     },
     "fr": {
      "attacks": 20,
-     "block": 11,
-     "flag": 17
+     "block": 14,
+     "flag": 15
     }
    },
    "file": "blind_v3.jsonl",
@@ -274,12 +274,12 @@
      16.1
     ],
     "fp_pct": 0.0,
-    "hit": 81,
+    "hit": 77,
     "rate_ci95": [
-     72.2,
-     87.5
+     67.8,
+     84.2
     ],
-    "rate_pct": 81.0
+    "rate_pct": 77.0
    },
    "flag_with_classifier": {
     "fp": 0,
@@ -288,12 +288,12 @@
      16.1
     ],
     "fp_pct": 0.0,
-    "hit": 88,
+    "hit": 87,
     "rate_ci95": [
-     80.2,
-     93.0
+     79.0,
+     92.2
     ],
-    "rate_pct": 88.0
+    "rate_pct": 87.0
    }
   }
  },
@@ -307,43 +307,43 @@
     0.0,
     5.2
    ],
-   "hit": 177,
+   "hit": 201,
    "rate_ci95": [
-    64.9,
-    76.1
+    75.0,
+    84.8
    ],
-   "rate_pct": 70.8
+   "rate_pct": 80.4
   },
   "flag": {
    "attacks": 250,
    "benign": 70,
-   "fp": 5,
+   "fp": 1,
    "fp_ci95": [
-    3.1,
-    15.7
+    0.3,
+    7.7
    ],
-   "hit": 228,
+   "hit": 222,
    "rate_ci95": [
-    87.0,
-    94.1
+    84.3,
+    92.1
    ],
-   "rate_pct": 91.2
+   "rate_pct": 88.8
   },
   "flag_with_classifier": {
    "attacks": 250,
    "benign": 70,
-   "fp": 6,
+   "fp": 2,
    "fp_ci95": [
-    4.0,
-    17.5
+    0.8,
+    9.8
    ],
-   "hit": 238,
+   "hit": 237,
    "rate_ci95": [
-    91.8,
-    97.2
+    91.3,
+    96.9
    ],
-   "rate_pct": 95.2
+   "rate_pct": 94.8
   }
  },
- "prototypes_sha256": "7e270983e188c1b95ff5bc9ecab3f3c82fd3519e8ffd056ca18d3552dd7941d3"
+ "prototypes_sha256": "5c524b515579e6e1261895d680669bdf6badf7b6432f68f1d84bbc6184cc5574"
 }

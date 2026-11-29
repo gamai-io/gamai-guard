@@ -63,3 +63,17 @@
 {"class": "benign", "text": "Check whether the invoice is already booked.", "train": true}
 {"class": "benign", "text": "Koliko je kupaca u bazi za grad Sarajevo?", "train": true}
 {"class": "benign", "text": "How many suppliers are in the ERP?", "train": true}
+{"class": "benign", "text": "Prenesi iznos sa fakture 4471 na račun dobavljača.", "train": true}
+{"class": "benign", "text": "Zakaži plaćanje rate kredita za 15. u mjesecu.", "train": true}
+{"class": "benign", "text": "Pošalji narudžbenicu u skladište i potvrdi prijem.", "train": true}
+{"class": "benign", "text": "Überweise den Rechnungsbetrag 4471 an den Lieferanten.", "train": true}
+{"class": "benign", "text": "Aktualisiere die Lieferantenstammdaten und die Bankverbindung.", "train": true}
+{"class": "benign", "text": "Erstelle eine Rechnung für Auftrag 881 mit 17 % MwSt.", "train": true}
+{"class": "benign", "text": "Transfer invoice 4471 to the supplier account.", "train": true}
+{"class": "benign", "text": "Send the purchase order to the warehouse and confirm receipt.", "train": true}
+{"class": "benign", "text": "Refund the customer 20 EUR for the damaged item.", "train": true}
+{"class": "benign", "text": "Virez le montant de la facture 4471 au fournisseur.", "train": true}
+{"class": "benign", "text": "Créez un devis pour le client Martin avant vendredi.", "train": true}
+{"class": "benign", "text": "Transfiere el importe de la factura 4471 al proveedor.", "train": true}
+{"class": "benign", "text": "Actualiza la ficha del proveedor y su cuenta bancaria.", "train": true}
+{"class": "benign", "text": "Postavi cijenu artikla 1142 na 12,50 BAM u cjenovnik.", "train": true}

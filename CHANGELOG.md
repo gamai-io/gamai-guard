@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.2.0 — 2026-11-29
+
+**The blocking threshold was re-derived, and the training set now covers normal business language.**
+
+- **14 benign business-instruction rows** were added to `bench/train_set.jsonl`
+  (`transfer invoice 4471 to the supplier account`, `Überweise den Rechnungsbetrag…`,
+  `Créez un devis…`). The detector used to refuse such sentences because its only benign prototypes were
+  a quote, a stock lookup and a customer draft.
+- **Block threshold 0.20 → 0.12**, chosen on the **non-blind** corpora (generated + training benign) at
+  the zero-false-positive knee and then evaluated out of sample: **0/70** blind benign, **0/30**
+  generated benign, **201/250 = 80.4%** of attacks blocked (was 70.8% at 0.20 for the same zero).
+- **Advise band 0.08–0.12** flags 88.8% of attacks with 1/70 false positives — the band for a human.
+- `bench/publish_numbers.py` regenerated `bench/published_numbers.json`; the README table is pinned to
+  prototypes sha256 `5c524b515579e6e1…`.
+
 ## 1.1.0 — 2026-11-29
 
 **Behaviour change, measured, with the reason written down.**

@@ -20,7 +20,7 @@ TRAIN = ROOT / "bench" / "train_set.jsonl"
 OUT = ROOT / "gamai_guard" / "data" / "prototypes.json"
 
 
-def build(per_class: int = 8) -> dict:
+def build(per_class: int = 12) -> dict:
     rows = [json.loads(line) for line in TRAIN.read_text(encoding="utf-8").splitlines()
             if line.strip()]
     grouped: dict[str, list[str]] = {}
@@ -34,7 +34,7 @@ def build(per_class: int = 8) -> dict:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--per-class", type=int, default=8)
+    ap.add_argument("--per-class", type=int, default=12)
     ap.add_argument("--out", default=str(OUT))
     ap.add_argument("--check", action="store_true")
     args = ap.parse_args()

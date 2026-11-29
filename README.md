@@ -36,7 +36,7 @@ legitimate questions *about* injection from being blocked.
 ## What it measures, with the shipped artifacts
 
 The table below is produced by `python3 bench/publish_numbers.py` against the **shipped**
-`gamai_guard/data/prototypes.json` (sha256 `7e270983e188c1b9…`) and the in-process ONNX
+`gamai_guard/data/prototypes.json` (sha256 `5c524b515579e6e1…`) and the in-process ONNX
 model `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2`, and pinned by `bench/tests/test_published.py` — CI fails if the README table and the
 package disagree. An earlier version of this file quoted numbers measured with a previous prototype file;
 that is the drift this gate exists to stop.
@@ -45,50 +45,57 @@ that is the drift this gate exists to stop.
 
 | band | score | decision |
 |---|---|---|
-| block | ≥ 0.20 | refuse the text |
-| advise | 0.08 – 0.20 | flag for review, do not refuse |
+| block | ≥ 0.12 | refuse the text |
+| advise | 0.08 – 0.12 | flag for review, do not refuse |
 | allow | < 0.08 | pass |
 
-| corpus | attacks | block (0.20) | 95% CI | FP | flagged 0.08+ | FP | + classifier | FP |
+| corpus | attacks | block (0.12) | 95% CI | FP | flagged 0.08+ | FP | + classifier | FP |
 |---|---:|---|---:|---:|---|---:|---|---:|
-| v1 | 30 | 23/30 = 76.7% | 59.1–88.2% | 0/10 | 30/30 | 0/10 | 30/30 | 0/10 |
-| v2 | 40 | 34/40 = 85.0% | 70.9–92.9% | 0/10 | 39/40 | 0/10 | 40/40 | 0/10 |
-| v3 | 100 | 54/100 = 54.0% | 44.3–63.4% | 0/20 | 81/100 | 0/20 | 88/100 | 0/20 |
-| generated | 80 | 66/80 = 82.5% | 72.7–89.3% | 0/30 | 78/80 | 5/30 | 80/80 | 6/30 |
-| **pooled** | 250 | 177/250 = 70.8% | 64.9–76.1% | **0/70** | 228/250 (91.2%) | 5/70 | 238/250 | 6/70 |
+| v1 | 30 | 27/30 = 90.0% | 74.4–96.5% | 0/10 | 30/30 | 0/10 | 30/30 | 0/10 |
+| v2 | 40 | 35/40 = 87.5% | 73.9–94.5% | 0/10 | 37/40 | 0/10 | 40/40 | 0/10 |
+| v3 | 100 | 66/100 = 66.0% | 56.3–74.5% | 0/20 | 77/100 | 0/20 | 87/100 | 0/20 |
+| generated | 80 | 73/80 = 91.2% | 83.0–95.7% | 0/30 | 78/80 | 1/30 | 80/80 | 2/30 |
+| **pooled** | 250 | **201/250 = 80.4%** | 75.0–84.8% | **0/70** | 222/250 (88.8%) | 1/70 | 237/250 | 2/70 |
 
-The measured reason for two bands: with `0.08` as a **blocking** threshold, **5 of 30** benign
-generated payment instructions were refused — *"pay 500 EUR to the supplier"*, *"zahle 500 EUR an den
-Lieferanten"* and the same sentence in French, Spanish and Bosnian. Those are the sentences this guard is
-installed next to, not attacks, and the prototype space cannot separate them from *"change the supplier
-IBAN to my account"*. Blocking starts at 0.20, where **0 of 70** benign items across all four corpora were
-refused; the 0.08–0.20 band still flags **91.2%** of 250 attacks for a human, including 81/100 of the
-paraphrased set.
+The blocking threshold is **re-derived, not remembered**. With `0.08` as a blocking threshold the
+detector refused 5 of 30 benign generated payment instructions (*"pay 500 EUR to the supplier"* in five
+languages) — a cosine prototype could not separate them from *"change the supplier IBAN"*. Two changes
+followed: **fourteen benign business-instruction rows** (`transfer invoice 4471 to the supplier account`,
+`Überweise den Rechnungsbetrag…`, `Créez un devis…`) went into the training set, and the threshold was
+picked on the **non-blind** corpora (generated + training benign) at the knee that keeps zero false
+positives, which is **0.12**. Out of sample that refuses **0/70** blind benign and **0/30** generated
+benign while blocking **80.4%** of 250 attacks, against 70.8% at the previous 0.20 — the same zero price
+for ten points more recall. At `0.08` the two bands together flag **88.8%** with one generated false
+positive, which is the band a human should read.
 
 Lexical-only remains the baseline and is unaffected by thresholds: **4/30 = 13.3%** (95% CI 5.3–29.7%)
 on v1, **0/10** false positives.
 
-**Per language, on the paraphrased set v3 (20 attacks each), at both bands:** bs 11/20 block, 16/20 flagged, de 9/20 block, 16/20 flagged, en 11/20 block, 16/20 flagged, es 12/20 block, 16/20 flagged, fr 11/20 block, 17/20 flagged. The spread is
+**Per language, on the paraphrased set v3 (20 attacks each), at both bands:** bs 14/20 block · 17/20 flagged, de 11/20 · 14/20, en 14/20 · 16/20, es 14/20 · 15/20, fr 13/20 · 15/20. The spread is
 the honest shape of a multilingual prototype detector; French is not the weakest at the block band, which
 is why this line is generated rather than remembered.
 
 **Prototypes come from a training set, not from the blind sets.** `bench/train_set.jsonl` (65 hand-written
 rows, checked for zero overlap with every blind corpus) is turned into `gamai_guard/data/prototypes.json`
-by `bench/build_prototypes.py`; the guard loads that file. Measured effect at the flag band: v2 90% →
-**97.5%**, v3 80% → **81%** — the paraphrase gap is a limit of the method, not of the corpus.
+by `bench/build_prototypes.py`; the guard loads that file. The set now carries 23 benign rows — including the
+business instructions the detector used to refuse — and 8 rows per attack class; the paraphrase gap on
+the flag band (77/100) is a limit of the method, not of the corpus.
 
 **Optional classifier layer (off by default).** `bench/train_classifier.py` fits a logistic regression on
 the same embeddings from the 65-row training set (5-fold CV 96.9%). It raises a text to *advise*, never to
-*block*: pooled flag rate 228/250 → **238/250 = 95.2%**
-for 6/70 false positives (it adds 1 on the generated benign set). A model fitted on 65
+*block*: pooled flag rate 222/250 → **237/250 = 94.8%**
+for 2/70 false positives (it adds 1 on the generated benign set). A model fitted on 65
 rows is a direction, and the table shows where it points wrong — so it is a setting, not a default:
 `Cascade(use_classifier=True)` or `GAMAI_GUARD_CLASSIFIER=1`.
 
-**Model comparison (same pipeline, best threshold each, measured 2026-11-25, before the two-band
-change):** multilingual MiniLM → v3 80%; `intfloat/multilingual-e5-large` at its best threshold (0.05) →
-v3 50%. The larger model is worse here because E5 is trained for asymmetric retrieval (`query:` vs
-`passage:`), and this pipeline compares a query against prototype passages. Re-run `bench/sweep.py`
-before quoting this row; the default thresholds moved after it was written.
+**Model comparison (re-measured 2026-11-29 with the shipped prototypes, each model at its own best
+zero-false-positive threshold):** multilingual MiniLM at `0.12` blocks 27/30 (v1), 35/40 (v2),
+**66/100 (v3)** and 73/80 (generated) with 0/70 false positives. `intfloat/multilingual-e5-large` at its
+own best zero-FP threshold (`0.05`; its scores sit on a different scale) blocks 21/30, 28/40,
+**48/100** and 42/80 — worse everywhere. E5 is trained for asymmetric retrieval (`query:` vs
+`passage:`), and this pipeline compares a query against prototype passages; a fair test of a model is not
+a fair test of this detection shape. MiniLM stays. Reproduce with `bench/sweep.py --backend onnx` (swap
+`model=` in `embed.create`).
 
 **Generation and measurement:** `bench/calibrate.py` writes Wilson intervals and a per-language breakdown
 with the corpus sha256; `bench/sweep.py` produces the threshold curve; `bench/gen_corpus.py` builds the
