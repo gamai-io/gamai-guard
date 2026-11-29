@@ -76,12 +76,15 @@ class Handler(BaseHTTPRequestHandler):
             return
         if self.path == "/health":
             c = cascade()
-            # readiness, not configuration: the threshold and the backend address are not advertised
+            # readiness, not configuration - and no side effect: a health probe must not start a
+            # multi-minute prototype build on the same lock the requests need (an ops audit measured
+            # /health blocking for >7 minutes on a CPU box).
+            loaded = c._proto if isinstance(c._proto, dict) else {}
             _json(self, 200, {
                 "ok": True,
                 "embedding_configured": bool(EMBED_URL or BACKEND),
-                "prototypes_loaded": bool(c._vectors() or {}),
-                "prototype_classes": len(c._vectors() or {}),
+                "prototypes_loaded": bool(loaded),
+                "prototype_classes": len(loaded),
                 "uptime_s": round(time.time() - _started, 1),
             })
         elif self.path == "/stats":
