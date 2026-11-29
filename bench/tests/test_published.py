@@ -66,6 +66,12 @@ class Table(unittest.TestCase):
         # the clustered interval is the one that matches how v5 was built
         self.assertIn("14.7\u201356.0", readme.replace("\u2013", "\u2013"))
 
+    def test_the_old_bge_m3_number_is_labelled_as_such(self):
+        """29/30 was measured on 40 items with another model; next to the shipped table it reads as 96.67%."""
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertIn("That 29/30 is not the shipped number", readme)
+        self.assertIn("31/75 on the v5 holdout", readme)
+
     def test_the_readme_does_not_resurrect_a_stale_claim(self):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         # 0/70 was true only for the previous prototypes; the whole old tier table is gone.

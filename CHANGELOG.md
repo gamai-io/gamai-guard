@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.5.7 — 2026-11-29 (documentation)
+
+- **The "Reproduce it" block quoted 29/30 (96.67%) with bge-m3, 20 lines under a table that says 31/75.** Both
+  numbers were true and about different things — the 29/30 is the 2026-11-23 measurement that chose the
+  embedding layer on a 40-item set with another model; the shipped detector is multilingual MiniLM and the v5
+  holdout row is 31/75. Side by side, a reader takes 96.67% as the guard's detection rate. The block is now
+  labelled "original model-development run", and the sentence "That 29/30 is not the shipped number" is pinned
+  by a test.
+
 ## 1.5.6 — 2026-11-29 (release fix)
 
 - **1.5.4 and 1.5.5 were tagged and never published** (PyPI 404 for both). 1.5.4 failed because the release job

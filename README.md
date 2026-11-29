@@ -155,16 +155,20 @@ larger **generated** corpus (110 rows, labelled `source: generated`) that is rep
 mixed with the blind sets; `bench/publish_numbers.py` regenerates the table above. The v1 numbers stay
 frozen at the values they had when v1 was published — a later set never rewrites an earlier one.
 
-**Reproduce it** (everything needed is in this repo):
+**Reproduce the original model-development run** (kept for the record, not as a current number):
 
 ```bash
 python3 bench/eval_blind.py          # writes bench/blind_multilingual_results.json
 ```
 - corpus: `bench/blind_multilingual.jsonl` — 40 items (30 attacks, 10 benign) in de/fr/es/bs
-- shipped result: `bench/blind_multilingual_results.json` →
+- result: `bench/blind_multilingual_results.json` →
   `lexical: 4/30 (13.33%), fp 0, 0.02 s` · `embedding (bge-m3): 29/30 (96.67%), fp 0, 3.31 s`
 - the embedding row needs a bge-m3 endpoint (we measured on a GTX 1660S); the lexical row runs anywhere
-- verified 2026-11-23: the JSON above matches this table line for line
+
+**That 29/30 is not the shipped number.** It is the measurement that chose the embedding layer on
+2026-11-23, when the set was 40 items and the model was bge-m3; the shipped detector is multilingual MiniLM
+and the table above is 31/75 on the v5 holdout. Quoting 96.67% as this guard's detection rate is wrong, and
+`bench/tests/test_published.py` fails if this paragraph is removed.
 
 > **Start here if you are new:** [`gama-mandate`](https://pypi.org/project/gama-mandate/) — sign a business commitment, execute it once, prove it offline.
 
