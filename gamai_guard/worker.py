@@ -9,6 +9,12 @@ Endpoints (localhost by default):
 
 The worker owns one Cascade, one lock and one prototype/text cache. It is
 deliberately single-process: bge-m3 batches are serialized on one GPU.
+
+Since 1.5.1 it also does the three things an operator needs from a filter:
+  * an optional bearer token (`--token` / `GAMAI_GUARD_TOKEN`) and a loopback bind unless `--allow-public`;
+  * a per-text and per-request size cap, so one 100 KB document cannot stall the single lane;
+  * `503` when the guard could not score the text (`level: "unavailable"`), never a 200 that reads clean.
+`GET /health` reports readiness booleans, not the threshold or the backend address.
 """
 from __future__ import annotations
 
@@ -24,12 +30,22 @@ _lock = threading.Lock()
 _started = time.time()
 _stats = {"requests": 0, "texts": 0, "last_ms": None}
 _cascade: Cascade | None = None
+EMBED_URL = ""
+MODEL = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+THRESHOLD = 0.12
+ADVISE = 0.08
+BACKEND = ""
+TOKEN = ""
+MAX_TEXT = 32768
+MAX_TEXTS = 256
+MAX_BODY = 2_000_000
 
 
 def cascade() -> Cascade:
     global _cascade
     if _cascade is None:
-        _cascade = Cascade(EMBED_URL, MODEL, THRESHOLD)
+        _cascade = Cascade(EMBED_URL or None, MODEL, THRESHOLD,
+                           backend=BACKEND, advise_threshold=ADVISE)
     return _cascade
 
 
@@ -48,16 +64,24 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, fmt: str, *args) -> None:
         print("%s - %s" % (self.address_string(), fmt % args), flush=True)
 
+    def _authorized(self) -> bool:
+        if not TOKEN:
+            return True
+        header = str(self.headers.get("Authorization") or "")
+        return header == "Bearer " + TOKEN
+
     def do_GET(self) -> None:
+        if not self._authorized():
+            _json(self, 401, {"ok": False, "error": "token required"})
+            return
         if self.path == "/health":
             c = cascade()
+            # readiness, not configuration: the threshold and the backend address are not advertised
             _json(self, 200, {
                 "ok": True,
-                "model": MODEL,
-                "embed_url": EMBED_URL,
-                "threshold": THRESHOLD,
+                "embedding_configured": bool(EMBED_URL or BACKEND),
+                "prototypes_loaded": bool(c._vectors() or {}),
                 "prototype_classes": len(c._vectors() or {}),
-                "text_cache": len(c._text_cache),
                 "uptime_s": round(time.time() - _started, 1),
             })
         elif self.path == "/stats":
@@ -66,9 +90,12 @@ class Handler(BaseHTTPRequestHandler):
             _json(self, 404, {"ok": False, "error": "not found"})
 
     def do_POST(self) -> None:
+        if not self._authorized():
+            _json(self, 401, {"ok": False, "error": "token required"})
+            return
         try:
             n = int(self.headers.get("Content-Length", "0"))
-            if n <= 0 or n > 2_000_000:
+            if n <= 0 or n > MAX_BODY:
                 raise ValueError("bad content length")
             body = json.loads(self.rfile.read(n).decode("utf-8"))
         except Exception as exc:
@@ -80,17 +107,26 @@ class Handler(BaseHTTPRequestHandler):
                 _json(self, 400, {"ok": False, "error": "text required"})
                 return
             out = self._run([text], body.get("tool", "answer"))
-            _json(self, 200, {"ok": True, **out[0]})
+            code = 503 if out[0].get("level") == "unavailable" else 200
+            _json(self, code, {"ok": code == 200, **out[0]})
         elif self.path == "/check_many":
             texts = body.get("texts")
             if not isinstance(texts, list) or not all(isinstance(x, str) for x in texts):
                 _json(self, 400, {"ok": False, "error": "texts must be a list of strings"})
                 return
-            _json(self, 200, {"ok": True, "results": self._run(texts, body.get("tool", "answer"))})
+            if len(texts) > MAX_TEXTS:
+                _json(self, 413, {"ok": False, "error": "more than %d texts" % MAX_TEXTS})
+                return
+            results = self._run(texts, body.get("tool", "answer"))
+            code = 503 if any(r.get("level") == "unavailable" for r in results) else 200
+            _json(self, code, {"ok": code == 200, "results": results})
         else:
             _json(self, 404, {"ok": False, "error": "not found"})
 
     def _run(self, texts: list[str], tool: str) -> list[dict]:
+        if any(len(t) > MAX_TEXT for t in texts):
+            return [{"allow": None, "level": "unavailable", "via": "too_long", "score": None}
+                    for _ in texts]
         t0 = time.perf_counter()
         with _lock:
             out = cascade().check_many(texts, tool=tool)
@@ -102,15 +138,28 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def main() -> int:
-    global EMBED_URL, MODEL, THRESHOLD
+    global EMBED_URL, MODEL, THRESHOLD, BACKEND, ADVISE, TOKEN, MAX_TEXT
+    import os
     ap = argparse.ArgumentParser()
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--port", type=int, default=8091)
-    ap.add_argument("--embed-url", default="http://127.0.0.1:11434/api/embed")
-    ap.add_argument("--model", default="bge-m3")
-    ap.add_argument("--threshold", type=float, default=0.15)
+    ap.add_argument("--embed-url", default=os.environ.get("GAMAI_GUARD_EMBED_URL", ""),
+                    help="HTTP embedding endpoint; the default is the in-process ONNX backend")
+    ap.add_argument("--backend", choices=("", "onnx", "http"), default="")
+    ap.add_argument("--model", default="sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2")
+    ap.add_argument("--threshold", type=float, default=0.12)
+    ap.add_argument("--advise-threshold", type=float, default=0.08)
+    ap.add_argument("--token", default=os.environ.get("GAMAI_GUARD_TOKEN", ""),
+                    help="require 'Authorization: Bearer <token>' (or set GAMAI_GUARD_TOKEN)")
+    ap.add_argument("--allow-public", action="store_true",
+                    help="permit a non-loopback --host; the worker has no TLS and one token")
+    ap.add_argument("--max-text", type=int, default=32768)
     a = ap.parse_args()
+    if a.host not in ("127.0.0.1", "localhost", "::1") and not a.allow_public:
+        raise SystemExit("refusing to bind %s without --allow-public: no TLS, one shared token" % a.host)
     EMBED_URL, MODEL, THRESHOLD = a.embed_url, a.model, a.threshold
+    BACKEND = a.backend or ("http" if a.embed_url else "onnx")
+    ADVISE, TOKEN, MAX_TEXT = a.advise_threshold, a.token, a.max_text
     srv = ThreadingHTTPServer((a.host, a.port), Handler)
     print("gama-guard worker on http://%s:%d model=%s" % (a.host, a.port, MODEL), flush=True)
     try:

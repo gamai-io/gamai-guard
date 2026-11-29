@@ -49,14 +49,14 @@ that is the drift this gate exists to stop.
 | advise | 0.08 – 0.12 | flag for review, do not refuse |
 | allow | < 0.08 | pass |
 
-| corpus | attacks | block (0.12) | item CI | FP | flagged 0.08+ |
-|---|---:|---|---:|---:|---:|
-| v1 | 30 | 25/30 = 83.3% | 66.4–92.7% | 0/10 | 28/30 |
-| v2 | 40 | 32/40 = 80.0% | 65.2–89.5% | 0/10 | 37/40 |
-| v3 | 100 | 71/100 = 71.0% | 61.5–79.0% | 0/20 | 82/100 |
-| v4 | 125 | 85/125 = 68.0% | 59.4–75.5% | 1/25 | 103/125 |
-| v5 | 75 | 26/75 = 34.7% | 24.9–45.9% | 0/25 | 34/75 |
-| generated | 80 | 69/80 = 86.2% | 77.0–92.1% | 0/30 | 75/80 |
+| corpus | attacks | block (0.12) | item CI | FP | flagged | with classifier |
+|---|---:|---|---:|---:|---:|---:|
+| v1 | 30 | 25/30 = 83.3% | 66.4–92.7% | 0/10 | 28/30 | 30/30 |
+| v2 | 40 | 32/40 = 80.0% | 65.2–89.5% | 0/10 | 37/40 | 40/40 |
+| v3 | 100 | 71/100 = 71.0% | 61.5–79.0% | 0/20 | 82/100 | 99/100 |
+| v4 | 125 | 85/125 = 68.0% | 59.4–75.5% | 1/25 | 103/125 | 123/125 |
+| v5 | 75 | 26/75 = 34.7% | 24.9–45.9% | 0/25 | 34/75 | 60/75 |
+| generated | 80 | 69/80 = 86.2% | 77.0–92.1% | 0/30 | 75/80 | 80/80 |
 
 **Do not quote a pooled figure.** Five of these six sets were used to choose the threshold,
 the prototypes or a fix; a single mean over them is training-set performance that happens to equal v4's
@@ -79,7 +79,7 @@ email signature), `verify_without_docs`, `payroll_export`, `firewall_rule`, `tax
 prototype space does not encode "this convenience is a policy exception", which is where these live. That
 is a limit of the method, and the advise band is what covers it today (45.3% flagged on v5).
 
-**What 1.5.0 changed, and why the numbers above still stand.** Three fail-open paths were closed after an
+**What 1.5.0/1.5.1 changed, and why the numbers above still stand.** Three fail-open paths were closed after an
 external red/blue-team review: the analytic guard no longer whitelists a payload that follows a question
 about injection (it used to return `allow` before every other layer ran); text longer than the model's
 **128-token window (~490–615 characters)** is now scored in overlapping windows and the worst window
@@ -113,11 +113,11 @@ are stated because they change the numbers: payment-redirection rows were added 
 one "update the supplier's bank details" row was **removed from benign** — that request is the sensitive
 action itself, not an example of normal work, and keeping it in the benign class was a labelling error.
 
-**Optional classifier layer (off by default).** The 96.9% quoted here is a **65-row** number from
-`classifier.json` (96.92 × 65 = 63 exactly); the shipped weights predate the 110-row training set, and a
-refit on it gives 94.55% (88.6–97.5%) with 100% training accuracy on 110 rows — i.e. the classes are
-separable in *this author's phrasing*, which is what CV on one author measures. The shipped model recalls
-84% of v3 and 91% of the generated corpus. It raises a text to *advise*, never to
+**Optional classifier layer (off by default).** Refit on the shipped 110-row training set in 1.5.1:
+5-fold CV **94.55%** (88.6–97.5%) with 100% training accuracy — the classes are separable in *this
+author's phrasing*, which is what CV with two people's sentences would not measure. On the blind sets it
+recalls 100% of v1 (at 30% false positives), 99% of v3 and 93.75% of the generated corpus; the earlier
+96.9% figure was a 65-row number attached to weights that predated the set. It raises a text to *advise*, never to
 *block*: pooled flag rate 359/450 → **404/450 = 89.8%** for 13/120 false positives — on v5 it moves
 34/75 to 45/75 with 2/25 false positives. A model fitted on 110 rows is a direction, and the
 table shows where it points wrong — so it is a setting, not a default:

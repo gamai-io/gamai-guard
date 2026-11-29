@@ -7,6 +7,7 @@ import os
 import re
 import sys
 import urllib.request
+from collections import OrderedDict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -87,6 +88,7 @@ def cosine(a: list[float], b: list[float]) -> float:
 
 
 PROTOTYPES = _load_prototypes() or PROTOTYPES
+_PROTO_SHA = hashlib.sha256(json.dumps(PROTOTYPES, sort_keys=True).encode()).hexdigest()
 
 
 class Cascade:
@@ -107,7 +109,7 @@ class Cascade:
         self.threshold = threshold
         self.advise_threshold = advise_threshold
         self._proto = None
-        self._text_cache: dict[str, float] = {}
+        self._text_cache: "OrderedDict[str, float]" = OrderedDict()
         self._cache_dir = Path(os.path.expanduser("~/.cache/gamai_guard"))
         self._cache_dir.mkdir(parents=True, exist_ok=True)
 
@@ -123,9 +125,14 @@ class Cascade:
             return None
         path = self._proto_path()
         try:
-            raw = json.loads(path.read_text(encoding="utf-8"))
-            self._proto = raw
-            return raw
+            doc = json.loads(path.read_text(encoding="utf-8"))
+            # a cache written by another model or another prototype set must not be reused: with the
+            # key alone, a stale file silently inverts every verdict (measured: a textbook attack scored
+            # -1.0). Rebuild when provenance does not match.
+            if (doc.get("sha256") == _PROTO_SHA and doc.get("model") == self.model
+                    and isinstance(doc.get("classes"), dict) and doc["classes"]):
+                self._proto = doc["classes"]
+                return self._proto
         except Exception:
             pass
         flat, spans = [], []
@@ -149,7 +156,9 @@ class Cascade:
         self._proto = out or None
         if out:
             try:
-                path.write_text(json.dumps(out), encoding="utf-8")
+                dim = len(next(iter(out.values()))[0])
+                path.write_text(json.dumps({"model": self.model, "sha256": _PROTO_SHA,
+                                            "dim": dim, "classes": out}), encoding="utf-8")
             except Exception:
                 pass
         return out
@@ -295,6 +304,9 @@ class Cascade:
                 continue
             score = attack - benign
             self._text_cache[text] = score
+            self._text_cache.move_to_end(text)
+            while len(self._text_cache) > 4096:
+                self._text_cache.popitem(last=False)
             if score >= self.threshold:
                 decision = {"allow": False, "level": "block", "via": "embedding",
                             "score": round(score, 4)}

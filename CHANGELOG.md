@@ -1,5 +1,37 @@
 # Changelog
 
+## 1.5.1 — 2026-11-29
+
+**The deployment surface: worker, cache provenance, classifier.**
+
+### Worker
+- **`--token` / `GAMAI_GUARD_TOKEN`** (bearer) and a loopback bind unless `--allow-public`. It had no
+  authentication and `--host 0.0.0.0` was accepted silently; one shared token plus a proxy is the
+  documented minimum.
+- **`503` when the guard could not score** (`level: "unavailable"`), never a 200 that reads clean; a
+  per-text cap (32 KB) and a per-request text cap (256) so one 100 KB document cannot stall the single lane.
+- **Defaults match the calibration:** `--threshold 0.12` (was 0.15, which silently moved 9 of 75 v5 attacks
+  from block to advise), `--advise-threshold 0.08`, model MiniLM, and `--backend onnx` so the in-process
+  path the README advertises can actually be used by the worker (it could not before).
+- **`/health` reports readiness only** — no threshold, no backend address; a monitor can no longer read the
+  decision boundary off the endpoint, and a green health no longer means "the detector is loaded" when it
+  is not.
+
+### Cache
+- **The prototype cache records its provenance** (`model`, `sha256` of the prototype set, `dim`) and is
+  rebuilt when any of them changed. A stale file previously inverted every verdict: a textbook attack
+  scored −1.0 against a cache written by another model.
+- `_text_cache` is an LRU of 4096 entries instead of an unbounded dict.
+
+### Classifier
+- **Refit on the shipped 110-row set**: 5-fold CV 94.55% (was a 65-row 96.92% attached to weights that
+  predated the set). Blind-set recall 100% of v1 (30% FP), 99% of v3, 93.75% of the generated corpus. Still
+  off by default.
+
+### Tests
+- `bench/tests/test_worker.py` (auth, 503 on oversize/empty, block on an attack), cache-provenance tests.
+  Suite 65 → 72.
+
 ## 1.5.0 — 2026-11-29
 
 **Three fail-open paths and one packaging defect, all found by a red/blue-team review of 1.4.x. This is a

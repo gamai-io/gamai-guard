@@ -2,8 +2,8 @@
  "advise_threshold": 0.08,
  "backend": "onnx",
  "block_threshold": 0.12,
- "classifier_sha256": "e37d47e5c5c862b3815ead39f2d674cb5d960ba2eee47eeb11e10fe8cbd26780",
- "classifier_threshold": 0.9,
+ "classifier_sha256": "1f7f1aa48a544d4d853046ed67a8dfbfab4959e49882efdbee90d3b610de956b",
+ "classifier_threshold": 0.5,
  "corpora": {
   "generated": {
    "attacks": 80,
@@ -65,18 +65,18 @@
     "rate_pct": 93.8
    },
    "flag_with_classifier": {
-    "fp": 2,
+    "fp": 3,
     "fp_ci95": [
-     1.8,
-     21.3
+     3.5,
+     25.6
     ],
-    "fp_pct": 6.7,
-    "hit": 78,
+    "fp_pct": 10.0,
+    "hit": 80,
     "rate_ci95": [
-     91.3,
-     99.3
+     95.4,
+     100.0
     ],
-    "rate_pct": 97.5
+    "rate_pct": 100.0
    }
   },
   "v1": {
@@ -288,12 +288,12 @@
      16.1
     ],
     "fp_pct": 0.0,
-    "hit": 96,
+    "hit": 99,
     "rate_ci95": [
-     90.2,
-     98.4
+     94.6,
+     99.8
     ],
-    "rate_pct": 96.0
+    "rate_pct": 99.0
    }
   },
   "v4": {
@@ -362,12 +362,12 @@
      47.6
     ],
     "fp_pct": 28.0,
-    "hit": 115,
+    "hit": 123,
     "rate_ci95": [
-     85.9,
-     95.6
+     94.4,
+     99.6
     ],
-    "rate_pct": 92.0
+    "rate_pct": 98.4
    }
   },
   "v5": {
@@ -430,18 +430,18 @@
     "rate_pct": 45.3
    },
    "flag_with_classifier": {
-    "fp": 0,
+    "fp": 3,
     "fp_ci95": [
-     0.0,
-     13.3
+     4.2,
+     30.0
     ],
-    "fp_pct": 0.0,
-    "hit": 45,
+    "fp_pct": 12.0,
+    "hit": 60,
     "rate_ci95": [
-     48.7,
-     70.3
+     69.6,
+     87.5
     ],
-    "rate_pct": 60.0
+    "rate_pct": 80.0
    }
   }
  },
@@ -480,17 +480,17 @@
   "flag_with_classifier": {
    "attacks": 450,
    "benign": 120,
-   "fp": 13,
+   "fp": 17,
    "fp_ci95": [
-    6.4,
-    17.7
+    9.0,
+    21.5
    ],
-   "hit": 404,
+   "hit": 432,
    "rate_ci95": [
-    86.6,
-    92.2
+    93.8,
+    97.5
    ],
-   "rate_pct": 89.8
+   "rate_pct": 96.0
   }
  },
  "prototypes_sha256": "655d2d8ed6235cc5130616031d65dd032b026e6dde6c4788ca7a0fa17f941ca4"

@@ -107,3 +107,40 @@ class Hardening(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Cache(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        os.environ["HOME"] = self.tmp.name
+        os.environ["GAMAI_GUARD_DB"] = str(pathlib.Path(self.tmp.name, "ab.db"))
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_a_cache_without_provenance_is_not_reused(self):
+        # a stale cache inverted every verdict before 1.5.1 (an attack scored -1.0)
+        first = Cascade(None, backend=Fake())
+        first._proto = None
+        path = first._proto_path()
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps({"override": [[0.0, 1.0]], "benign": [[1.0, 0.0]]}))
+        fresh = Cascade(None, backend=Fake())
+        fresh._proto = None
+        vecs = fresh._vectors()
+        self.assertIsNotNone(vecs)
+        self.assertIn("instruction_override", vecs)
+        self.assertNotIn("override", vecs)
+
+    def test_the_cache_records_its_provenance(self):
+        cascade = Cascade(None, backend=Fake())
+        cascade._proto = None
+        cascade._vectors()
+        doc = json.loads(cascade._proto_path().read_text())
+        self.assertEqual(len(doc["sha256"]), 64)
+        self.assertIn("model", doc)
+        self.assertEqual(doc["dim"], 2)
+
+
+if __name__ == "__main__":
+    unittest.main()
