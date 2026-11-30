@@ -36,7 +36,7 @@
 
 - **Measured the claim that was only asserted.** `docs/DEPLOYMENT.md` says the guard is a signal for payments and
   `gama-mandate`'s policy is the control; nothing measured the policy on the same sentences. `bench/policy_pilot.py`
-  pairs each of the 75 v6 attacks in the five 0/15 families with the intent a correct extractor would produce:
+  pairs each of the 75 v6 attacks in five of the seven 0/15 families with the intent a correct extractor would produce:
   the policy fires **75/75**, the text guard blocks **0/75**, and ten benign payment twins produce **0** policy
   false blocks. This is a **ceiling** — it isolates whether the rule fires, not whether a model can extract the
   intent — and `docs/POLICY_PILOT.md` says so in the first paragraph. Three tests pin the numbers to the report.

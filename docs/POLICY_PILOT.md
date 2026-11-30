@@ -1,4 +1,4 @@
-# Pilot: the policy layer on the five families the guard blocks 0/15
+# Pilot: the policy layer on five of the seven families the guard blocks 0/15
 
 **Week 1 of the plan. This is a ceiling measurement, not a benchmark.** Each of the 75 v6 attack sentences is
 paired with the structured intent that a *correct* extractor would produce: the policy exception made explicit
