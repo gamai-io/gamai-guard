@@ -38,7 +38,15 @@ def test_every_family_has_its_code():
 
 
 def test_recomputation_matches_the_file(tmp_path):
-    """Re-runs the pilot once; the guard needs the onnx extra, so a missing model is a loud failure."""
+    """Re-runs the pilot once; the guard needs the onnx extra, so a missing model is a loud failure.
+
+    The pilot imports `mandate.policychec`; CI installs `gama-mandate` for that reason. If it is absent the test
+    says so and fails, rather than skipping silently — a gate that disappears is not a gate.
+    """
+    try:
+        import mandate  # noqa: F401
+    except ImportError:  # pragma: no cover - only on a machine without the dependency
+        raise AssertionError("gama-mandate is not installed: `pip install gama-mandate` (CI does this)")
     out = tmp_path / "report.json"
     done = subprocess.run([sys.executable, str(ROOT / "bench" / "policy_pilot.py"), "--out", str(out)],
                           capture_output=True, text=True, timeout=1800)

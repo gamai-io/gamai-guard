@@ -19,7 +19,7 @@ jobs:
       - name: Install tools
         run: python -m pip install --upgrade pip build twine pytest
       - name: Install the project (tests import it)
-        run: python -m pip install -e '.[onnx]'
+        run: python -m pip install -e '.[onnx]' 'gama-mandate>=1.0.46'
       - name: Tag matches the package version
         run: |
           python3 - <<'PY'

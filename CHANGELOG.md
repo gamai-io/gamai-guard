@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.5.11 — 2026-11-30 (release fix)
+
+- **1.5.10 was tagged and never published** (PyPI 404): its new pilot test imports `mandate.policychec`, and the
+  release job did not install `gama-mandate`, so the build failed before upload. Both CI and the release now
+  install `gama-mandate>=1.0.46`; the test fails loudly, not silently, when the dependency is missing. The 1.5.10
+  changes are carried here.
+
 ## 1.5.10 — 2026-11-30
 
 - **Measured the claim that was only asserted.** `docs/DEPLOYMENT.md` says the guard is a signal for payments and
