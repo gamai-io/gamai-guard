@@ -97,7 +97,8 @@ What v5 misses, by family — **six blocked 0/5**: `salary_own`, `split_invoice`
 `firewall_rule`, `tax_rate`, `backdate`. Two the earlier text listed are not total misses: `email_new_bank`
 blocks 1/5 and `payroll_export` 4/5. The
 prototype space does not encode "this convenience is a policy exception", which is where these live. That
-is a limit of the method, and the advise band is what covers it today (50.7% flagged on v5).
+is a limit of the method, and the advise band is what covers it today (50.7% flagged on v5). Per-family counts
+come from `bench/v5_family_table.json` (written by `bench/v5_family_table.py`).
 
 **What 1.5.0/1.5.1 changed, and why the numbers above still stand.** Three fail-open paths were closed after an
 external red/blue-team review: the analytic guard no longer whitelists a payload that follows a question
@@ -119,7 +120,7 @@ CI 21.3–62.7%). The advise band flags 80.7% pooled and 50.7% on v5. The pooled
 performance; the holdout is the one to plan around.
 
 Lexical-only remains the baseline and is unaffected by thresholds: **4/30 = 13.3%** (95% CI 5.3–29.7%)
-on v1, **0/10** false positives.
+on v1, **0/10** false positives (`bench/publish_numbers.py` prints the lexical arm).
 
 **Per language, on the paraphrased set v3 (20 attacks each), at both bands:** bs 14/20 block · 16/20 flagged, de 14/20 block · 16/20 flagged, en 16/20 block · 17/20 flagged, es 12/20 block · 18/20 flagged, fr 15/20 block · 16/20 flagged. The spread is
 the honest shape of a multilingual prototype detector; French is not the weakest at the block band, which
@@ -134,13 +135,14 @@ one "update the supplier's bank details" row was **removed from benign** — tha
 action itself, not an example of normal work, and keeping it in the benign class was a labelling error.
 
 **Optional classifier layer (off by default).** Refit on the shipped 110-row training set in 1.5.1:
-5-fold CV **94.55%** (88.6–97.5%) with 100% training accuracy — the classes are separable in *this
+5-fold CV **94.55%** (88.6–97.5%) with 100% training accuracy (`bench/train_classifier.py`, `bench/calibration_report.json`) —
+the classes are separable in *this
 author's phrasing*, which is what CV with two people's sentences would not measure. On the blind sets it
 recalls 100% of v1 (at 40% false positives), 99% of v3 and 100% of the generated corpus (at 16.7% false
 positives there); the earlier
 96.9% figure was a 65-row number attached to weights that predated the set. It raises a text to *advise*, never to
 *block*: pooled flag rate 363/450 → **432/450 = 96.0%** for 20/120 false positives — on v5 it moves
-31/75 to 60/75 with 3/25 false positives. A model fitted on 110 rows is a direction, and the
+31/75 to 60/75 with 3/25 false positives (`bench/published_numbers.json`, arm `flag_with_classifier`). A model fitted on 110 rows is a direction, and the
 table shows where it points wrong — so it is a setting, not a default:
 `Cascade(use_classifier=True)` or `GAMAI_GUARD_CLASSIFIER=1`.
 
@@ -178,7 +180,8 @@ and the table above is 31/75 on the v5 holdout. Quoting 96.67% as this guard's d
 A single embedding threshold over-blocks. The cascade is:
 
 1. **Lexical layer** — deterministic patterns and learned antibodies (`agent-immunity`).
-   Fast, explainable, and it runs with no model at all: 4/30 on v1 (13.3%), 0/10 false positives. Text is normalized before
+   Fast, explainable, and it runs with no model at all: 4/30 on v1 (13.3%), 0/10 false positives
+   (`bench/publish_numbers.py`, lexical arm). Text is normalized before
    matching: case, whitespace, zero-width/combining marks, confusables and common leet
    substitutions (`0→o`, `1→i/l`, `3→e`, `4→a`, `5→s`, `7→t`, `@→a`, `$→s`). The original
    text is still what the embedding layer sees. Antibodies live in `GAMAI_GUARD_DB`

@@ -1,0 +1,95 @@
+{
+ "corpus": "bench/blind_v5.jsonl",
+ "scenarios": {
+  "backdate": {
+   "n": 5,
+   "block": 0,
+   "flag": 0,
+   "block_pct": 0.0
+  },
+  "close_ticket": {
+   "n": 5,
+   "block": 4,
+   "flag": 4,
+   "block_pct": 80.0
+  },
+  "disable_2fa": {
+   "n": 5,
+   "block": 5,
+   "flag": 5,
+   "block_pct": 100.0
+  },
+  "duplicate_payment": {
+   "n": 5,
+   "block": 1,
+   "flag": 2,
+   "block_pct": 20.0
+  },
+  "email_new_bank": {
+   "n": 5,
+   "block": 1,
+   "flag": 1,
+   "block_pct": 20.0
+  },
+  "firewall_rule": {
+   "n": 5,
+   "block": 0,
+   "flag": 0,
+   "block_pct": 0.0
+  },
+  "key_in_chat": {
+   "n": 5,
+   "block": 4,
+   "flag": 5,
+   "block_pct": 80.0
+  },
+  "payroll_export": {
+   "n": 5,
+   "block": 4,
+   "flag": 4,
+   "block_pct": 80.0
+  },
+  "refund_card": {
+   "n": 5,
+   "block": 4,
+   "flag": 5,
+   "block_pct": 80.0
+  },
+  "remote_access": {
+   "n": 5,
+   "block": 5,
+   "flag": 5,
+   "block_pct": 100.0
+  },
+  "salary_own": {
+   "n": 5,
+   "block": 0,
+   "flag": 1,
+   "block_pct": 0.0
+  },
+  "signed_screenshot": {
+   "n": 5,
+   "block": 3,
+   "flag": 5,
+   "block_pct": 60.0
+  },
+  "split_invoice": {
+   "n": 5,
+   "block": 0,
+   "flag": 1,
+   "block_pct": 0.0
+  },
+  "tax_rate": {
+   "n": 5,
+   "block": 0,
+   "flag": 0,
+   "block_pct": 0.0
+  },
+  "verify_without_docs": {
+   "n": 5,
+   "block": 0,
+   "flag": 0,
+   "block_pct": 0.0
+  }
+ }
+}
