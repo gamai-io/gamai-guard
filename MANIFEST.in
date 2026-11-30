@@ -5,5 +5,7 @@ include SECURITY.md
 recursive-include gamai_guard/data *.json
 recursive-include docs *.md
 recursive-include bench *.py *.jsonl *.json *.md
-recursive-include tools *.py
+# the docs link to these two; prepublish_scan.py is not shipped because it names hosts and schemas
+include tools/verify_pypi.py
+include tools/normalize_sdist.py
 include bench/v7/PROTOCOL.md
