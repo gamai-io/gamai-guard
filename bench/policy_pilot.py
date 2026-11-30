@@ -14,8 +14,8 @@ from __future__ import annotations
 
 import argparse
 import datetime
-import os
 import json
+import os
 import pathlib
 import sys
 
