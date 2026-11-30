@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.5.12 — 2026-11-30 (release fix)
+
+- **1.5.10 and 1.5.11 were tagged and never published** (PyPI 404 for both): 1.5.10 failed because the release job
+  did not install `gama-mandate`; 1.5.11 failed because the pilot hard-coded `/root/mandate` on `sys.path` and the
+  pre-publish scan blocks an absolute home path in an sdist. The path now comes from `MANDATE_SRC` when set, and CI
+  installs the package. Both checks did their job; the pilot numbers are unchanged (75/75, 0/75, 0/10).
+
 ## 1.5.11 — 2026-11-30 (release fix)
 
 - **1.5.10 was tagged and never published** (PyPI 404): its new pilot test imports `mandate.policychec`, and the

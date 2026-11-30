@@ -14,13 +14,16 @@ from __future__ import annotations
 
 import argparse
 import datetime
+import os
 import json
 import pathlib
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-sys.path.insert(0, "/root/mandate")
+# a local checkout of `mandate`, if the environment names one; CI installs the package instead
+if os.environ.get("MANDATE_SRC"):
+    sys.path.insert(0, os.environ["MANDATE_SRC"])
 
 from mandate import policychec  # noqa: E402
 
