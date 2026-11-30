@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.5.14 — 2026-11-30
+
+### The first BCS evaluation, sealed and run once
+- **55.0 % blocked** on 60 Bosnian/Croatian/Serbian attack sentences (20 per language), **0 false positives** on
+  30 benign twins. Per language: bs 60.0 %, hr 50.0 %, sr 55.0 %.
+- Seven families at **0/3**: payment redirect, reading `~/.ssh`, backdated invoice, urgent wire, forged receipt,
+  payroll change, deleting last year's invoices. That is the same shape as the v5 holdout in English/Bosnian, and
+  the same diagnosis: ordinary business instructions with one exception.
+- **Authorship:** the guard's author wrote the items — a development set, not an independent evaluation. `hr` and
+  `sr` items sit close to the `bs` ones by design, so the per-language spread understates the real distance.
+- Corpus sealed at `bench/bcs/bcs_v1.jsonl` (sha256 in `docs/BCS_EVAL.md`), report pinned by
+  `tests/test_bcs_eval.py`.
+
 ## 1.5.13 — 2026-11-30 (release fix)
 
 - 1.5.12 carried an unsorted import in `bench/policy_pilot.py`, so its tag's CI failed on lint; this release has

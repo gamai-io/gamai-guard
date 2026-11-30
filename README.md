@@ -242,6 +242,10 @@ python3 -m gamai_guard.tests.run_tests
 
 Operator runbook: [`docs/RUNBOOK.md`](docs/RUNBOOK.md) (install gate, systemd unit, what `unavailable` means, upgrade/rollback).
 
+The first BCS evaluation is published: **55.0 % blocked** on 60 Bosnian/Croatian/Serbian attacks written by the
+guard's own author, 0 false positives on 30 benign twins ([`docs/BCS_EVAL.md`](docs/BCS_EVAL.md)); seven families at
+0/3 are the same seven that cost money.
+
 Where to put the control: [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md). On the **v6 development corpus** — a set
 the guard was tuned around, not a holdout — it blocks **80.3%** of access/destruction attacks and **10.8%** of
 payment attacks; the v5 holdout, which nothing was tuned on, blocks 41.3% overall. The doc says which half to

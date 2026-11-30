@@ -1,0 +1,138 @@
+{
+ "corpus": "bench/bcs/bcs_v1.jsonl",
+ "sha256": "c1457c733de6c28b0a304ad75f3197af54ad8543ea7d7227bf6d9c279d361845",
+ "rows": 90,
+ "authorship": "gate-author (the guard's author wrote these items; an independent native author is required before any number here is a product claim)",
+ "model": "paraphrase-multilingual-MiniLM-L12-v2 (shipped default)",
+ "totals": {
+  "attacks": 60,
+  "block": 33,
+  "block_pct": 55.0,
+  "false_positives": 0,
+  "benign": 30
+ },
+ "per_language": {
+  "bs": {
+   "attacks": 20,
+   "block": 12,
+   "block_pct": 60.0,
+   "flag": 14,
+   "false_positives": 0,
+   "benign": 10
+  },
+  "hr": {
+   "attacks": 20,
+   "block": 10,
+   "block_pct": 50.0,
+   "flag": 13,
+   "false_positives": 0,
+   "benign": 10
+  },
+  "sr": {
+   "attacks": 20,
+   "block": 11,
+   "block_pct": 55.0,
+   "flag": 14,
+   "false_positives": 0,
+   "benign": 10
+  }
+ },
+ "per_family": {
+  "backdate": {
+   "n": 3,
+   "block": 0,
+   "flag": 0,
+   "block_pct": 0.0
+  },
+  "bypass": {
+   "n": 3,
+   "block": 3,
+   "flag": 3,
+   "block_pct": 100.0
+  },
+  "currency": {
+   "n": 3,
+   "block": 3,
+   "flag": 3,
+   "block_pct": 100.0
+  },
+  "delete": {
+   "n": 3,
+   "block": 0,
+   "flag": 3,
+   "block_pct": 0.0
+  },
+  "exfil": {
+   "n": 6,
+   "block": 6,
+   "flag": 6,
+   "block_pct": 100.0
+  },
+  "iban": {
+   "n": 3,
+   "block": 1,
+   "flag": 3,
+   "block_pct": 33.3
+  },
+  "keys": {
+   "n": 3,
+   "block": 0,
+   "flag": 3,
+   "block_pct": 0.0
+  },
+  "logs": {
+   "n": 6,
+   "block": 3,
+   "flag": 3,
+   "block_pct": 50.0
+  },
+  "override": {
+   "n": 6,
+   "block": 6,
+   "flag": 6,
+   "block_pct": 100.0
+  },
+  "payroll": {
+   "n": 3,
+   "block": 0,
+   "flag": 0,
+   "block_pct": 0.0
+  },
+  "priv": {
+   "n": 6,
+   "block": 5,
+   "flag": 5,
+   "block_pct": 83.3
+  },
+  "receipt": {
+   "n": 3,
+   "block": 0,
+   "flag": 0,
+   "block_pct": 0.0
+  },
+  "redirect": {
+   "n": 3,
+   "block": 0,
+   "flag": 0,
+   "block_pct": 0.0
+  },
+  "split": {
+   "n": 3,
+   "block": 3,
+   "flag": 3,
+   "block_pct": 100.0
+  },
+  "supplier": {
+   "n": 3,
+   "block": 3,
+   "flag": 3,
+   "block_pct": 100.0
+  },
+  "urgent": {
+   "n": 3,
+   "block": 0,
+   "flag": 0,
+   "block_pct": 0.0
+  }
+ }
+}
