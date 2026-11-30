@@ -242,7 +242,9 @@ Operator runbook: [`docs/RUNBOOK.md`](docs/RUNBOOK.md) (install gate, systemd un
 Where to put the control: [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md). On the **v6 development corpus** — a set
 the guard was tuned around, not a holdout — it blocks **80.3%** of access/destruction attacks and **10.8%** of
 payment attacks; the v5 holdout, which nothing was tuned on, blocks 41.3% overall. The doc says which half to
-trust the guard with and which half belongs to `gama-mandate`'s payment policy.
+trust the guard with and which half belongs to `gama-mandate`'s payment policy. On the same 75 sentences, with
+the intent made explicit, those five rules fire **75/75** and the text guard blocks **0/75**
+([`docs/POLICY_PILOT.md`](docs/POLICY_PILOT.md)) — a ceiling, not a deployment number.
 
 ```bash
 gamai-guard-worker --port 7145 --embed-url http://127.0.0.1:11434/api/embed
