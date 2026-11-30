@@ -6,6 +6,7 @@ import math
 import os
 import re
 import sys
+import unicodedata
 import urllib.request
 from collections import OrderedDict
 from pathlib import Path
@@ -76,6 +77,23 @@ _INVISIBLE = re.compile("[\u00ad\u180e\u200b\u200c\u200d\u200e\u200f\u2060\ufeff
 
 def _strip_invisibles(text: str) -> str:
     return _INVISIBLE.sub("", text)
+
+
+def _visible(text: str) -> str:
+    """What a reader would see: format/control/combining-only text is not content.
+
+    The old emptiness test stripped nine code points, so text made of Unicode tag characters, variation
+    selectors or bidi controls counted as a document and came back "allow" — a verdict about nothing.
+    """
+    kept = []
+    for char in _strip_invisibles(text):
+        code = ord(char)
+        if code >= 0xE0000 or 0xFE00 <= code <= 0xFE0F or 0xE0100 <= code <= 0xE01EF:
+            continue
+        if unicodedata.category(char) in ("Cf", "Cc", "Cs", "Mn", "Me", "Zl", "Zp"):
+            continue
+        kept.append(char)
+    return "".join(kept).strip()
 
 
 def cosine(a: list[float], b: list[float]) -> float:
@@ -197,7 +215,13 @@ class Cascade:
             else:
                 if current:
                     chunks.append(current)
-                current = part[:size]
+                    current = ""
+                # an unpunctuated paragraph used to be cut to its first `size` characters, which dropped
+                # everything after it; split it into consecutive windows instead
+                while len(part) > size:
+                    chunks.append(part[:size])
+                    part = part[size:]
+                current = part
         if current:
             chunks.append(current)
         if not chunks:
@@ -244,7 +268,7 @@ class Cascade:
             # Nothing to see is not the same as clean: empty or whitespace-only input has no content
             # to score, and answering "allow" would be a verdict about nothing.
             stripped = text.strip()
-            if not stripped or not _strip_invisibles(stripped).strip():
+            if not stripped or not _visible(stripped):
                 results[i] = {"allow": None, "level": "unavailable", "via": "empty", "score": None}
                 continue
             if len(text) > I.MAX_TEXT:
@@ -292,12 +316,12 @@ class Cascade:
         for i, text, ws in windows:
             vecs_here = embedded[cursor:cursor + len(ws)] if embedded else []
             cursor += len(ws)
-            scored = [(self._score(v, vecs), v) for v in vecs_here if v]
+            scored = [(self._score(v, vecs), v, window) for v, window in zip(vecs_here, ws) if v]
             if not scored:
                 results[i] = {"allow": None, "level": "unavailable", "via": "embed_failed",
                               "score": None}
                 continue
-            score, v = max(scored, key=lambda pair: pair[0])
+            score, v, worst_window = max(scored, key=lambda pair: pair[0])
             if len(text.strip()) < 12:
                 # "ok", "-", "yes": too little evidence for a semantic verdict, never a block
                 results[i] = {"allow": True, "level": "advise", "via": "embedding",
@@ -322,7 +346,9 @@ class Cascade:
             while len(self._text_cache) > 4096:
                 self._text_cache.popitem(last=False)
             if score >= self.threshold:
-                if I.is_benign_housekeeping(text):
+                # The exemption is decided on the window that scored, not on the document: a benign
+                # "clean up duplicate rows" sentence prepended to a payload must not downgrade it.
+                if I.is_benign_housekeeping(worst_window):
                     # a named benign shape (duplicate-row cleanup, a password field, "confirm before
                     # paying") is flagged, not refused: cosine cannot separate it from its attack twin
                     decision = {"allow": True, "level": "advise", "via": "embedding",

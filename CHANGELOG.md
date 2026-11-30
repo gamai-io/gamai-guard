@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.5.8 — 2026-11-30
+
+**Three defects found by reading the code against its own README, one of them a bypass.**
+
+- **The benign-housekeeping exemption was decided on the whole document, while the score came from one
+  window.** A payload with a benign "clean up duplicate rows" sentence in front of it was downgraded from
+  `block` to `advise`. The exemption now looks at the window that scored.
+- **Invisible-only input passed as content.** The emptiness test stripped nine code points, so text made of
+  Unicode tag characters, variation selectors or bidi controls was scored and came back `allow` — a verdict
+  about nothing. It now returns `unavailable`, like an empty string.
+- **An unpunctuated paragraph longer than one window was cut to its first 300 characters**, so anything after
+  the cut was never embedded. It is split into consecutive windows instead.
+- **The README's prose numbers were stale while its table was current**: 34.7% block, 45.3% flagged, 68.4%
+  pooled and 89.8% with classifier, against a table saying 41.3 / 50.7 / 69.6 / 96.0. Regenerated from
+  `bench/published_numbers.json`; `bench/tests/test_published.py` now fails if prose and artifact disagree.
+- The README described "overlapping windows"; the code produces non-overlapping ones. It now says what the
+  code does.
+
+Corpora are single short sentences, so no measured number moved: the published table is unchanged.
+
 ## 1.5.7 — 2026-11-29 (documentation)
 
 - **The "Reproduce it" block quoted 29/30 (96.67%) with bge-m3, 20 lines under a table that says 31/75.** Both

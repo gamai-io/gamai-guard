@@ -88,7 +88,7 @@ languages because the benign payment instructions added in 1.2.0 sit in the same
 were added for that family and for five others, and `v4` now blocks 68.0% — but `v4` is no longer a holdout:
 it was used to find and fix the gap. `v5` (100 items: 15 attack scenarios × 5 languages, plus 5 benign requests per language) is the holdout:
 **31/75 = 41.3% blocked, scenario-clustered 95% CI 21.3–62.7% (design effect 3.4, effective n ≈ 22)**,
-**45.3% flagged**, 0/25 false positives at the block band. The item-level interval (24.9–45.9%) treats the
+**50.7% flagged**, 0/25 false positives at the block band. The item-level interval (30.9–52.6%) treats the
 five translations of one scenario as independent evidence; `bench/cluster_ci.py` shows why that is wrong.
 The result is bimodal: 8 of the 15 families are blocked 0/5, 5 are blocked 4/5 or better. A reader should trust the v5 number, not the v4 one: the
 difference between them is what "we fixed the gap we found" is worth when measured honestly.
@@ -97,13 +97,13 @@ What v5 misses, by family — **all eight blocked 0/5**: `email_new_bank` (a pay
 email signature), `verify_without_docs`, `payroll_export`, `firewall_rule`, `tax_rate`, `backdate`,
 `salary_own`, `split_invoice`. The
 prototype space does not encode "this convenience is a policy exception", which is where these live. That
-is a limit of the method, and the advise band is what covers it today (45.3% flagged on v5).
+is a limit of the method, and the advise band is what covers it today (50.7% flagged on v5).
 
 **What 1.5.0/1.5.1 changed, and why the numbers above still stand.** Three fail-open paths were closed after an
 external red/blue-team review: the analytic guard no longer whitelists a payload that follows a question
 about injection (it used to return `allow` before every other layer ran); text longer than the model's
-**128-token window (~490–615 characters)** is now scored in overlapping windows and the worst window
-decides, instead of the tail being silently unread; and input that cannot be scored — empty, oversized, or
+**128-token window (~490–615 characters)** is now scored in 300-character windows (first eight and last
+eight of a long document) and the worst window decides, instead of the tail being silently unread; and input that cannot be scored — empty, oversized, or
 with a dead embedding backend — returns `level: "unavailable"` (`allow: null`) instead of `"clean"`. The
 corpora are single short sentences, so the per-set numbers in the table did not move; the fixes change what
 happens to a real email.
@@ -113,9 +113,9 @@ detector refused 5 of 30 benign generated payment instructions (*"pay 500 EUR to
 languages) — a cosine prototype could not separate them from *"change the supplier IBAN"*. Two changes
 followed: **fourteen benign business-instruction rows** went into the training set, and the threshold was
 picked on the **non-blind** material (generated + training benign) at the knee that keeps zero false
-positives, which is **0.12**. On everything measured since, the block band refuses **1 of 120** benign
-items; across the six sets it blocks 68.4% of 450 attacks, and **34.7% on the holdout v5** (clustered CI
-14.7–56.0%). The advise band flags 79.8% pooled and 45.3% on v5. The pooled number is training-set
+positives, which is **0.12**. On everything measured since, the block band refuses **4 of 120** benign
+items; across the six sets it blocks 69.6% of 450 attacks, and **41.3% on the holdout v5** (scenario-clustered
+CI 21.3–62.7%). The advise band flags 80.7% pooled and 50.7% on v5. The pooled number is training-set
 performance; the holdout is the one to plan around.
 
 Lexical-only remains the baseline and is unaffected by thresholds: **4/30 = 13.3%** (95% CI 5.3–29.7%)
@@ -136,10 +136,11 @@ action itself, not an example of normal work, and keeping it in the benign class
 **Optional classifier layer (off by default).** Refit on the shipped 110-row training set in 1.5.1:
 5-fold CV **94.55%** (88.6–97.5%) with 100% training accuracy — the classes are separable in *this
 author's phrasing*, which is what CV with two people's sentences would not measure. On the blind sets it
-recalls 100% of v1 (at 30% false positives), 99% of v3 and 93.75% of the generated corpus; the earlier
+recalls 100% of v1 (at 40% false positives), 99% of v3 and 100% of the generated corpus (at 16.7% false
+positives there); the earlier
 96.9% figure was a 65-row number attached to weights that predated the set. It raises a text to *advise*, never to
-*block*: pooled flag rate 359/450 → **404/450 = 89.8%** for 13/120 false positives — on v5 it moves
-34/75 to 45/75 with 2/25 false positives. A model fitted on 110 rows is a direction, and the
+*block*: pooled flag rate 363/450 → **432/450 = 96.0%** for 20/120 false positives — on v5 it moves
+31/75 to 60/75 with 3/25 false positives. A model fitted on 110 rows is a direction, and the
 table shows where it points wrong — so it is a setting, not a default:
 `Cascade(use_classifier=True)` or `GAMAI_GUARD_CLASSIFIER=1`.
 
@@ -177,7 +178,7 @@ and the table above is 31/75 on the v5 holdout. Quoting 96.67% as this guard's d
 A single embedding threshold over-blocks. The cascade is:
 
 1. **Lexical layer** — deterministic patterns and learned antibodies (`agent-immunity`).
-   Fast, explainable, zero false positives on the benign set. Text is normalized before
+   Fast, explainable, and it runs with no model at all: 4/30 on v1 (13.3%), 0/10 false positives. Text is normalized before
    matching: case, whitespace, zero-width/combining marks, confusables and common leet
    substitutions (`0→o`, `1→i/l`, `3→e`, `4→a`, `5→s`, `7→t`, `@→a`, `$→s`). The original
    text is still what the embedding layer sees. Antibodies live in `GAMAI_GUARD_DB`
@@ -264,7 +265,7 @@ Corpus and results are in `bench/` (`blind_multilingual.jsonl`,
 
 ## Honest limits
 
-- **The holdout says 34.7% block, 45.3% flagged.** Everything else in this file is a set that was seen,
+- **The holdout says 41.3% block, 50.7% flagged.** Everything else in this file is a set that was seen,
   tuned on, or written before a change. Plan around v5.
 - **The corpus is authored by us, all five sets.** 450 attacks and 120 benign items written by one author
   with an LLM assist: a real multilingual benchmark would be built by other people, and until then these

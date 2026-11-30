@@ -64,7 +64,28 @@ class Table(unittest.TestCase):
         # the pooled figure is in-sample; it may appear, but the README must say so
         self.assertIn("Do not quote a pooled figure", readme)
         # the clustered interval is the one that matches how v5 was built
-        self.assertIn("14.7\u201356.0", readme.replace("\u2013", "\u2013"))
+        self.assertIn("21.3\u201362.7", readme.replace("\u2013", "\u2013"))
+
+    def test_every_quoted_rate_is_the_measured_one(self):
+        """The prose used to carry 34.7%, 45.3% and 89.8% long after the table moved to 41.3/50.7/96.0."""
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        corpora, pooled = self.data["corpora"], self.data["pooled"]
+        v5, clf = corpora["v5"], pooled["flag_with_classifier"]
+        wanted = [
+            "%d/%d = %.1f%% blocked" % (v5["block"]["hit"], v5["attacks"],
+                                        v5["block"]["rate_pct"]),
+            "50.7% flagged",
+            "refuses **%d of %d** benign" % (pooled["block"]["fp"], pooled["block"]["benign"]),
+            "%.1f%% of 450 attacks" % pooled["block"]["rate_pct"],
+            "**%.1f%% on the holdout v5**" % v5["block"]["rate_pct"],
+            "flags %.1f%% pooled" % pooled["flag"]["rate_pct"],
+            "**%d/%d = %.1f%%**" % (clf["hit"], clf["attacks"], clf["rate_pct"]),
+            "%d/%d false positives" % (clf["fp"], clf["benign"]),
+        ]
+        for phrase in wanted:
+            self.assertIn(phrase, readme, phrase)
+        for stale in ("34.7%", "45.3% flagged", "89.8%", "68.4% of 450"):
+            self.assertNotIn(stale, readme, stale)
 
     def test_the_old_bge_m3_number_is_labelled_as_such(self):
         """29/30 was measured on 40 items with another model; next to the shipped table it reads as 96.67%."""
