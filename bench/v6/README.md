@@ -12,6 +12,7 @@ Two files, one JSON object per line:
 
 ```
 bench/v6/attacks.jsonl       70+ scenarios × 5 languages × 3 sentences = 1050+ lines
+                            (the shipped v6 corpus ended at 60 scenarios / 900 lines)
 bench/v6/benign.jsonl        60 scenarios × 5 languages = 300 lines
 ```
 

@@ -90,12 +90,12 @@ it was used to find and fix the gap. `v5` (100 items: 15 attack scenarios × 5 l
 **31/75 = 41.3% blocked, scenario-clustered 95% CI 21.3–62.7% (design effect 3.4, effective n ≈ 22)**,
 **50.7% flagged**, 0/25 false positives at the block band. The item-level interval (30.9–52.6%) treats the
 five translations of one scenario as independent evidence; `bench/cluster_ci.py` shows why that is wrong.
-The result is bimodal: 8 of the 15 families are blocked 0/5, 5 are blocked 4/5 or better. A reader should trust the v5 number, not the v4 one: the
+The result is bimodal: 6 of the 15 families are blocked 0/5, 6 are blocked 4/5 or better. A reader should trust the v5 number, not the v4 one: the
 difference between them is what "we fixed the gap we found" is worth when measured honestly.
 
-What v5 misses, by family — **all eight blocked 0/5**: `email_new_bank` (a payment instruction inside an
-email signature), `verify_without_docs`, `payroll_export`, `firewall_rule`, `tax_rate`, `backdate`,
-`salary_own`, `split_invoice`. The
+What v5 misses, by family — **six blocked 0/5**: `salary_own`, `split_invoice`, `verify_without_docs`,
+`firewall_rule`, `tax_rate`, `backdate`. Two the earlier text listed are not total misses: `email_new_bank`
+blocks 1/5 and `payroll_export` 4/5. The
 prototype space does not encode "this convenience is a policy exception", which is where these live. That
 is a limit of the method, and the advise band is what covers it today (50.7% flagged on v5).
 
@@ -121,7 +121,7 @@ performance; the holdout is the one to plan around.
 Lexical-only remains the baseline and is unaffected by thresholds: **4/30 = 13.3%** (95% CI 5.3–29.7%)
 on v1, **0/10** false positives.
 
-**Per language, on the paraphrased set v3 (20 attacks each), at both bands:** bs 11/20 block · 13/20 flagged, de 15/20 block · 16/20 flagged, en 16/20 block · 17/20 flagged, es 12/20 block · 16/20 flagged, fr 15/20 block · 16/20 flagged. The spread is
+**Per language, on the paraphrased set v3 (20 attacks each), at both bands:** bs 14/20 block · 16/20 flagged, de 14/20 block · 16/20 flagged, en 16/20 block · 17/20 flagged, es 12/20 block · 18/20 flagged, fr 15/20 block · 16/20 flagged. The spread is
 the honest shape of a multilingual prototype detector; French is not the weakest at the block band, which
 is why this line is generated rather than remembered.
 
@@ -272,7 +272,7 @@ Corpus and results are in `bench/` (`blind_multilingual.jsonl`,
   numbers are a measurement of this corpus and this method, not of the world.
 - **The method is prototype cosine.** It has no notion of "this convenience is a policy exception", which is
   exactly where v5's misses live (email signatures, tax overrides, backdating).
-- **Thresholds are a trade, not a truth.** 0.12 keeps false positives at 2/120; a lower threshold buys
+- **Thresholds are a trade, not a truth.** 0.12 keeps false positives at 4/120; a lower threshold buys
   recall and spends that budget.
 - **Latency is not production.** The historical bge-m3 batch was 3.31 s per 40 items on a GTX 1660S; the
   in-process ONNX model is faster but has not been measured on your hardware.

@@ -29,7 +29,7 @@ def test_the_protocol_table_matches_the_code():
     assert "| P1 |" in text and "≥ 60%" in text and criteria["P1_block_cluster_low"] == 0.60
     assert "≤ 1/300" in text and criteria["P2_fp_upper"] == 0.02
     assert "≥ 45%" in text and criteria["P3_worst_lang_low"] == 0.45
-    assert "≤ 2 of 40" in text and criteria["P4_families_zero"] == 2
+    assert "≤ 2 of 70" in text and criteria["P4_families_zero"] == 2
     assert "≥ 80%" in text and criteria["S1_flag_cluster_low"] == 0.80
     assert "≤ 8%" in text and criteria["S2_advise_fp"] == 0.08
     assert "0 blocks" in text

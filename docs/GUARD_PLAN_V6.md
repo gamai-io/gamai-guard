@@ -20,7 +20,7 @@ the plan the fixes are judged against, not a description of what is finished.
    file. Fixed in 1.5.0 (package-data + MANIFEST + a test).
 6. **The corpus cannot support a pooled headline.** 83% of the 450 attacks come from sets used to choose
    the threshold or a fix; v5 is 15 scenarios × 5 languages, one item per cell. The honest number is the
-   holdout with a **scenario-clustered** interval: 26/75 = 34.7%, 14.7–56.0% (design effect 3.7). The
+   holdout with a **scenario-clustered** interval: 31/75 = 41.3%, 21.3–62.7% (design effect 3.44). The
    README now says that and labels the pooled figure as training performance.
 
 ## What is still open, in the order it should be closed

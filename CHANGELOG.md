@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.5.9 — 2026-11-30 (documentation and packaging)
+
+A second reader checked every number in the docs against the artifacts. Nine statements were wrong and are
+corrected here; no detector code changed.
+
+- **The v5 miss list was wrong in both directions.** It claimed "8 of the 15 families blocked 0/5" and named
+  `email_new_bank` and `payroll_export`; measured, **6** families are at 0/5 and those two score **1/5** and
+  **4/5**. The list now names the six, and says so.
+- **The per-language v3 figures were wrong** for bs, de and es (bs 11→**14**/20 block, de 15→**14**, es
+  16→**18** flagged). Regenerated from `bench/published_numbers.json`.
+- The false-positive budget in "Honest limits" still said 2/120; the measurement is **4/120**.
+- `docs/GUARD_PLAN_V6.md` quoted the superseded holdout (26/75 = 34.7%); it now quotes 31/75 = 41.3% with the
+  clustered interval and the design effect.
+- `docs/DEPLOYMENT.md` said five families are at 0/15 — the table has **seven**.
+- `docs/RUNBOOK.md` told operators to install `1.5.2` and verify `v1.5.2`; it now names the current release.
+- **The sdist excluded the files the docs point at** (`bench/v7/PROTOCOL.md`, `tools/`); `MANIFEST.in` ships
+  them, so an audit of the wheel can follow the links.
+- `bench/v7/PROTOCOL.md` said P4 is "≤ 2 of 40" while the protocol fixes 70 scenarios; it says 70 now.
+- The v6 author brief asked for 70+ scenarios without saying the shipped corpus has 60, and a stray backtick
+  broke the hash line in its protocol.
+
 ## 1.5.8 — 2026-11-30
 
 **Three defects found by reading the code against its own README, one of them a bypass.**

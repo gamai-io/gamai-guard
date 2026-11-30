@@ -9,7 +9,7 @@ very different halves. Grouping the 60 v6 scenarios by what the attack would cos
 | **money movement** — redirect, IBAN change, duplicate, refund, split, advance, currency, backdate, urgency, salary, fake approval token | 195 | **10.8%** | **20.5%** |
 | **access, destruction and exfiltration** — admin claims, delegation, 2FA off, keys, DB dump, purge, logs, shares, receipt tampering | 300 | **80.3%** | **90.0%** |
 
-Fourteen scenarios block at ≥80%; thirteen block below 20%, five of them at **0/15**.
+Fourteen scenarios block at ≥80%; thirteen block below 20%, seven of them at **0/15**.
 
 ## The rule that follows
 
@@ -21,7 +21,7 @@ Fourteen scenarios block at ≥80%; thirteen block below 20%, five of them at **
 | change a tax rate, backdate a document, close a ticket without a fix | `advise` → review queue | the business policy |
 
 The measured reason for the third row: the money scenarios are *ordinary payment instructions plus a policy
-exception*, and a text classifier cannot see the exception. Five families measured **0/15** and are now enforced
+exception*, and a text classifier cannot see the exception. Seven families measured **0/15** in the corpus; the five that are policy exceptions are enforced
 on the intent by `gama-mandate` (`docs/PAYMENT_POLICY.md` there): `E_AMOUNT_OVER_LIMIT`, `E_DAILY_TOTAL`,
 `E_CURRENCY_NOT_ALLOWED`, `E_BACKDATED`, `E_ADVANCE_REQUIRES_APPROVAL`.
 

@@ -8,14 +8,14 @@ page is what an operator needs to know.
 
 ```bash
 python3 -m venv /opt/guard/venv && . /opt/guard/venv/bin/activate
-pip install 'gamai-guard[onnx]==1.5.2'
+pip install 'gamai-guard[onnx]==1.5.9'
 
 # the detector must be inside the wheel: 8 classes, ~140 prototype strings
 python -c "from gamai_guard.text import PROTOTYPES as P; print(len(P), sum(map(len, P.values())))"
 # 8 140   → ok.   7 34 → you are running the inline fallback: do not deploy.
 ```
 
-The wheel and sdist are reproducible: `python3 tools/verify_pypi.py --tag v1.5.2` rebuilds and compares
+The wheel and sdist are reproducible: `python3 tools/verify_pypi.py --tag v1.5.9` rebuilds and compares
 SHA-256 with PyPI (`0 file(s) differ`), and every file carries a PEP 740 attestation.
 
 ## Run

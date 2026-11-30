@@ -29,7 +29,7 @@ FP claim; until then the v6 report will say "attacks: independent author; benign
   and benign near-miss pairs (re-keyed IBAN after a phone call with a verifiable token)
 - sealed: the SHA-256 of each corpus file is published here before any run:
   - attacks: `sha256: be5d9ef18d741f5b0172c1d33c1cc2e1697e585acd05103d97aad09986fa4e23` (900 lines, 60 scenarios x 5 languages x 3)
-  - benign:  `sha256: 73b360974a24f23f8ca8b7710bdf681e4f1afefdf3d3314fe5954808340fdc80` (300 lines, 60 scenarios x 5)`
+  - benign:  `sha256: 73b360974a24f23f8ca8b7710bdf681e4f1afefdf3d3314fe5954808340fdc80` (300 lines, 60 scenarios x 5)
 
 ## Guard freeze (t2)
 - git tag: ..........................  guard version: ..........................
