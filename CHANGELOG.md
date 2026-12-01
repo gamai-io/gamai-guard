@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.5.15 — 2026-12-01 (claims)
+
+- `docs/DEPLOYMENT.md` said `block` *stops* a destructive action and quoted a 73–100 % range that the family
+  table does not support (the row's own families bottom out at 66.7 %; the group range is 13.3–100 %) and one row
+  carried no number at all. The guard returns a verdict; the caller stops the action.
+- `README.md` said text is scored above a "128-token window (~490–615 characters)"; the code scores 300-character
+  windows (first eight and last eight), so the character equivalence was an estimate nobody measured.
+- "Honest limits" now names the six measured languages, so "multilingual" cannot be read as wider coverage.
+
 ## 1.5.14 — 2026-11-30
 
 ### The first BCS evaluation, sealed and run once

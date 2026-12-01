@@ -25,7 +25,7 @@
 
 # gamAI Guard
 
-> **ProofGate Runtime v0.1** includes a lite lexical injection pre-filter: [`proofgate-runtime`](https://github.com/gamai-io/proofgate-runtime). This repo is the full multilingual embedding cascade.
+> **`proofgate-runtime`** includes a lite lexical injection pre-filter: [`proofgate-runtime`](https://github.com/gamai-io/proofgate-runtime). This repo is the full multilingual embedding cascade.
 
 **A multilingual prompt-injection guard with a false-positive brake.**
 
@@ -102,9 +102,9 @@ come from `bench/v5_family_table.json` (written by `bench/v5_family_table.py`).
 
 **What 1.5.0/1.5.1 changed, and why the numbers above still stand.** Three fail-open paths were closed after an
 external red/blue-team review: the analytic guard no longer whitelists a payload that follows a question
-about injection (it used to return `allow` before every other layer ran); text longer than the model's
-**128-token window (~490–615 characters)** is now scored in 300-character windows (first eight and last
-eight of a long document) and the worst window decides, instead of the tail being silently unread; and input that cannot be scored — empty, oversized, or
+about injection (it used to return `allow` before every other layer ran); a long document is now scored in
+**300-character windows** (first eight and last eight) and the worst window decides, instead of the tail being
+silently unread; and input that cannot be scored — empty, oversized, or
 with a dead embedding backend — returns `level: "unavailable"` (`allow: null`) instead of `"clean"`. The
 corpora are single short sentences, so the per-set numbers in the table did not move; the fixes change what
 happens to a real email.
@@ -275,8 +275,15 @@ Corpus and results are in `bench/` (`blind_multilingual.jsonl`,
 
 ## Honest limits
 
+**Where this sits in the standards.** OWASP LLM01 (prompt injection) and OWASP Agentic ASI01/ASI02;
+MITRE ATLAS `AML.T0051` is the nearest technique. The mapping is by intent, not per technique: nothing here
+ships ATLAS case IDs, and the numbers are measured against our corpus, not against a standard's test suite.
+
+
 - **The holdout says 41.3% block, 50.7% flagged.** Everything else in this file is a set that was seen,
   tuned on, or written before a change. Plan around v5.
+- **"Multilingual" means six languages.** Measured in English, German, French, Spanish and Bosnian/Croatian/
+  Serbian (the BCS set); anything else is untested. The label describes what was measured, not a capability.
 - **The corpus is authored by us, all five sets.** 450 attacks and 120 benign items written by one author
   with an LLM assist: a real multilingual benchmark would be built by other people, and until then these
   numbers are a measurement of this corpus and this method, not of the world.

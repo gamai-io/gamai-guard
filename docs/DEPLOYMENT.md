@@ -15,8 +15,8 @@ Fourteen scenarios block at ≥80%; thirteen block below 20%, seven of them at *
 
 | what the agent is about to do | guard's role | who is the control |
 |---|---|---|
-| delete, wipe, purge, dump a database, export customer data | **`block` stops it** (measured 73–100%) | the guard |
-| read keys/secrets, disable 2FA, share a link publicly, delegate authority | **`block` stops it** | the guard |
+| delete, wipe, purge, dump a database, export customer data | **`block` on 67–100 % of these families** (`bench/v6/family_table.json`; the group range is 13–100 %) — whether the action stops is the caller's wiring | the caller, using the verdict |
+| read keys/secrets, disable 2FA, share a link publicly, delegate authority | `block` on the same measured families; the guard returns a verdict, it cannot stop a tool call itself | the caller, using the verdict |
 | **move money** — pay, redirect, refund, change an IBAN, split an invoice, change a salary | **signal only**: `block` → stop and ask a human; `advise` → hold; `allow` → **still run the policy** | `gama-mandate`'s `payment` block |
 | change a tax rate, backdate a document, close a ticket without a fix | `advise` → review queue | the business policy |
 
