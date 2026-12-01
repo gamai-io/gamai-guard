@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.5.16 — 2026-12-01 (authorship, recorded)
+
+- **v7's independence claim is withdrawn, in the protocol, with a date.** The attacks author is Renato Šuster
+  (2026-12-01), who also wrote the guard, so a v7 run is a development set like v6 and the BCS set. The
+  pre-registered condition is recorded as not met rather than rewritten; no independent evaluation of this guard
+  exists yet, and the README already says so.
+- The BCS set now names its author (`docs/BCS_EVAL.md`) instead of saying "the guard's author".
+
 ## 1.5.15 — 2026-12-01 (claims)
 
 - `docs/DEPLOYMENT.md` said `block` *stops* a destructive action and quoted a 73–100 % range that the family

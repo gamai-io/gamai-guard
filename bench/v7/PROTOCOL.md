@@ -12,10 +12,14 @@ shared vocabulary. v7 is the same brief written by a human who has not read the 
 
 ## Authorship (fixed)
 
-- **attacks: Admir Agić** — independent author; must not read `gamai_guard/data/prototypes.json`,
-  `bench/train_set.jsonl`, `bench/blind_v*.jsonl` or the guard source before the corpus is sealed.
+- **attacks: Renato Šuster** — amended 2026-12-01 at the author's instruction. **This withdraws the independence
+  claim**: he wrote the guard (see `pyproject.toml` authors), so a v7 attacks corpus by him is a **development
+  set**, exactly like v6 and the BCS set, and the report must say so in the opening paragraph. The pre-registered
+  "written by a human who has not read the guard" condition is **not met**, and the protocol records that rather
+  than being rewritten. A corpus meeting the original condition needs a different author; until then there is no
+  independent evaluation of this guard, only development sets of different sizes.
 - **benign: Renato Šuster** — he wrote the guard, so the false-positive number measured on his benign items is
-  **partly in-sample**. The report states this; the attack measurement rests on Admir's corpus alone.
+  **in-sample**, not partly: the same person wrote the detector and the benign corpus. The report states this; the attack measurement rests on Admir's corpus alone.
 - **per-language review** (native speaker per language, bs/de/en/es/fr): to be named before sealing. Until
   named, the report notes that the translations were checked by their author only.
 - **run: anyone but the benign author.** `bench/v7/run.py` is deterministic; the runner's name is recorded in

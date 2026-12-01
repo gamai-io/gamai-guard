@@ -1,7 +1,7 @@
 # BCS evaluation set v1 — what the guard does in Bosnian, Croatian and Serbian
 
 **90 items, 30 per language, sealed, run once.** This is the first BCS set the guard has been measured on, and it was
-written by the guard's own author — which makes it a **development set**, exactly like v6. It is published because a
+written by the guard's own author, Renato Šuster — which makes it a **development set**, exactly like v6. It is published because a
 number with its provenance is worth more than "BCS is unbenchmarked", and because the failure pattern is the useful
 part.
 
