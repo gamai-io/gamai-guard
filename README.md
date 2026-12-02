@@ -333,3 +333,13 @@ is published. What *is* reproducible here: `python3 bench/eval_blind.py` (40 ite
 
 Apache-2.0. Vendored `immunity.py`, `effect_lease.py`, `lease_proof.py` and `safe_exec.py`
 originate from the same codebase.
+
+## Links
+
+- Site — https://gamai.io
+- GitHub — https://github.com/gamai-io
+- Models and datasets — https://huggingface.co/BH-Language-AI
+- Writing — https://dev.to/renatoschustdot
+- X — https://x.com/gamai_io
+- LinkedIn — https://www.linkedin.com/company/gamai-io/
+- PyPI — https://pypi.org/project/gamai-guard/
