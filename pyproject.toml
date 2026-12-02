@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "gamai-guard"
-version = "1.5.16"
+version = "1.5.17"
 description = "Multilingual prompt-injection guard: lexical + embedding cascade with a false-positive brake"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -22,6 +22,9 @@ classifiers = [
 Homepage = "https://github.com/gamai-io/gamai-guard"
 Repository = "https://github.com/gamai-io/gamai-guard"
 Issues = "https://github.com/gamai-io/gamai-guard/issues"
+Writing = "https://dev.to/renatoschustdot"
+X = "https://x.com/gamai_io"
+Site = "https://gamai.io"
 
 [project.optional-dependencies]
 dev = []

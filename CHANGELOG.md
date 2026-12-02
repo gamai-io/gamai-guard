@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.17 — 2026-12-03
+
+- Metadata only: PyPI project links now include the writing (dev.to), X and the site. No detector change;
+  numbers identical to 1.5.16. Published through the API-token workflow, so this version carries no PEP 740
+  attestation; 1.5.16 remains the attested build.
+
 ## 1.5.16 — 2026-12-01 (authorship, recorded)
 
 - **v7's independence claim is withdrawn, in the protocol, with a date.** The attacks author is Renato Šuster
